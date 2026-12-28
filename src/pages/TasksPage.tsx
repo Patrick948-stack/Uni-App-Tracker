@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useMemo, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { useSearchStore } from "@/store/useSearchStore";
@@ -17,7 +18,9 @@ export function TasksPage() {
   const universities = useAppStore((s) => s.universities);
   const toggleTaskDone = useAppStore((s) => s.toggleTaskDone);
   const removeTask = useAppStore((s) => s.removeTask);
-  const query = useSearchStore((s) => s.query).trim().toLowerCase();
+  const query = useSearchStore((s) => s.query)
+    .trim()
+    .toLowerCase();
 
   const [schoolId, setSchoolId] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
@@ -38,7 +41,10 @@ export function TasksPage() {
   );
 
   const schoolTasks = useMemo(
-    () => (schoolId ? tasks.filter((t) => t.universityId === schoolId && t.title.toLowerCase().includes(query)) : []),
+    () =>
+      schoolId
+        ? tasks.filter((t) => t.universityId === schoolId && t.title.toLowerCase().includes(query))
+        : [],
     [tasks, schoolId, query],
   );
 
@@ -75,7 +81,9 @@ export function TasksPage() {
           </header>
           <ul className="mt-3 grid list-none gap-2.5 p-0">
             {globalQueue.length === 0 && (
-              <li className="text-[var(--muted)]">{query ? "No tasks match your search." : "No tasks yet."}</li>
+              <li className="text-[var(--muted)]">
+                {query ? "No tasks match your search." : "No tasks yet."}
+              </li>
             )}
             {globalQueue.map((t) => (
               <TaskListItem
@@ -94,11 +102,16 @@ export function TasksPage() {
           <header className="flex items-center justify-between gap-3">
             <h2 className="text-[1.05rem] font-bold">Per-school tasks</h2>
             <div className="flex gap-2.5">
-              <Select aria-label="Select school" value={schoolId} onChange={(e) => setSchoolId(e.target.value)} className="w-auto">
+              <Select
+                aria-label="Select school"
+                value={schoolId}
+                onChange={(e) => setSchoolId(e.target.value)}
+                className="w-auto"
+              >
                 <option value="">Pick a school…</option>
                 {universities.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.name}
+                    {applicationLabel(u)}
                   </option>
                 ))}
               </Select>

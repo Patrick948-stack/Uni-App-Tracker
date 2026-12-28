@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -23,8 +24,11 @@ export function UniversityCard({
     <GlassCard>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-[1.02rem] font-black tracking-tight" title={university.name}>
-            {university.name}
+          <div
+            className="break-words text-[1.02rem] font-black tracking-tight"
+            title={applicationLabel(university)}
+          >
+            {applicationLabel(university)}
           </div>
           <div className="text-[0.85rem] text-[var(--tiny)]">
             {university.round || "—"} •{" "}
@@ -32,7 +36,9 @@ export function UniversityCard({
               ? `${formatDate(university.deadline)} (${d !== null ? formatDaysUntil(d) : ""})`
               : "No deadline"}
           </div>
-          <div className="text-[0.85rem] text-[var(--tiny)]">Status: {university.status || "Researching"}</div>
+          <div className="text-[0.85rem] text-[var(--tiny)]">
+            Status: {university.status || "Researching"}
+          </div>
         </div>
         <Button size="sm" onClick={onOpen}>
           Open
@@ -46,7 +52,7 @@ export function UniversityCard({
             {done}/{total}
           </span>
         </div>
-        <ProgressBar label={university.name + " task completion"} pct={pct} className="mt-2" />
+        <ProgressBar label={applicationLabel(university) + " task completion"} pct={pct} className="mt-2" />
       </div>
     </GlassCard>
   );

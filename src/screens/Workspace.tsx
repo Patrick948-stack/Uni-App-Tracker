@@ -69,12 +69,13 @@ export function Workspace({ children }: { children: ReactNode }) {
       <div>
         <Brand />
         <h1 className="mt-8 text-4xl font-semibold tracking-tight sm:text-5xl">
-          Your college applications,
+          Your applications,
           <br />
           <span className="text-[var(--color-accent-text)]">in one place.</span>
         </h1>
         <p className="mt-5 max-w-sm text-lg text-[var(--muted)]">
-          Track deadlines, compare offers and pick up your essays where you left off.
+          Plan college and graduate applications. Track deadlines, compare offers and pick up your essays
+          where you left off.
         </p>
         <p className="mt-5 text-sm text-[var(--muted)]">Free and open source · No account required</p>
       </div>

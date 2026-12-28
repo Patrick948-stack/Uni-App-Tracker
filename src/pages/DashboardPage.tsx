@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "motion/react";
@@ -38,7 +39,7 @@ export function DashboardPage() {
 
   const nextDeadlines = useMemo(() => {
     return universities
-      .filter((u) => applying(u) && !!u.deadline && u.name.toLowerCase().includes(query))
+      .filter((u) => applying(u) && !!u.deadline && applicationLabel(u).toLowerCase().includes(query))
       .filter((u) => !focusSchoolId || u.id === focusSchoolId)
       .map((u) => ({ u, d: daysUntil(u.deadline) }))
       .filter((x): x is { u: (typeof universities)[number]; d: number } => x.d !== null)
@@ -60,7 +61,7 @@ export function DashboardPage() {
   const inProgressEssays = essays.filter((e) => e.status !== "Final").length;
 
   function getUniName(id: string) {
-    return universities.find((u) => u.id === id)?.name;
+    return applicationLabel(universities.find((u) => u.id === id));
   }
 
   return (
@@ -110,7 +111,7 @@ export function DashboardPage() {
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="font-extrabold tracking-tight">{u.name}</div>
+                      <div className="font-extrabold tracking-tight">{applicationLabel(u)}</div>
                       <div className="text-[0.85rem] text-[var(--tiny)]">
                         {u.round || "—"} • {formatDate(u.deadline)}
                       </div>
@@ -259,7 +260,7 @@ export function DashboardPage() {
               <option value="">Pick a school…</option>
               {universities.map((u) => (
                 <option key={u.id} value={u.id}>
-                  {u.name}
+                  {applicationLabel(u)}
                 </option>
               ))}
             </Select>

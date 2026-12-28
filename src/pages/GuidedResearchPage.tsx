@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
@@ -42,7 +43,11 @@ const RESEARCH_CARDS = [
     key: "support",
     title: "Find support services",
     desc: "Tutoring, disability services, advising.",
-    queries: (name: string) => [`${name} tutoring center`, `${name} disability services`, `${name} academic advising`],
+    queries: (name: string) => [
+      `${name} tutoring center`,
+      `${name} disability services`,
+      `${name} academic advising`,
+    ],
   },
   {
     key: "outcomes",
@@ -52,8 +57,71 @@ const RESEARCH_CARDS = [
   },
 ];
 
+const GRAD_CARDS = [
+  [
+    "admission",
+    "Check department requirements",
+    "Record prerequisites, required tests or waivers, transcript rules and letter count.",
+    "graduate admissions requirements",
+  ],
+  [
+    "faculty",
+    "Identify potential supervisors",
+    "Read recent work, check whether faculty accept students and note the program’s contact policy.",
+    "faculty research labs",
+  ],
+  [
+    "curriculum",
+    "Compare degree routes",
+    "Check thesis, coursework and qualifying exam requirements and typical time to degree.",
+    "graduate handbook",
+  ],
+  [
+    "funding",
+    "Find assistantships and fellowships",
+    "Verify funding deadlines, stipend, summer coverage, insurance and waiver terms.",
+    "graduate funding assistantships",
+  ],
+  [
+    "writing",
+    "Confirm writing requirements",
+    "Save statement prompts, page limits and any writing sample or proposal guidelines.",
+    "statement of purpose requirements",
+  ],
+  [
+    "outcomes",
+    "Review placements",
+    "Compare recent alumni roles, research opportunities and completion rates.",
+    "graduate placements",
+  ],
+].map(([key, title, desc, search]) => ({
+  key: "grad-" + key,
+  title,
+  desc,
+  queries: (name: string) => [name + " " + search],
+}));
+
+const GRAD_PATHS = {
+  "10": ["Record program and funding deadlines", "Check required letters and tests"],
+  "30": [
+    "Read a recent paper by a potential mentor",
+    "Check whether outreach is expected",
+    "Find fellowship rules",
+  ],
+  "60": [
+    "Compare degree milestones and training",
+    "Outline a research question",
+    "Draft a statement of purpose",
+    "Verify submission materials",
+  ],
+};
+
 const TIME_PATHS: Record<"10" | "30" | "60", string[]> = {
-  "10": ["Skim the admissions homepage", "Note the application deadline", "Bookmark the net price calculator"],
+  "10": [
+    "Skim the admissions homepage",
+    "Note the application deadline",
+    "Bookmark the net price calculator",
+  ],
   "30": [
     "Read 1 department page for a major you like",
     "Find 2 courses that sound interesting",
@@ -117,7 +185,9 @@ function ResearchCard({
   expanded: boolean;
   onToggle: () => void;
 }) {
-  const note = useAppStore((s) => s.universities.find((u) => u.id === universityId)?.guidedResearch?.[card.key]);
+  const note = useAppStore(
+    (s) => s.universities.find((u) => u.id === universityId)?.guidedResearch?.[card.key],
+  );
   const updateNote = useAppStore((s) => s.updateGuidedResearchNote);
 
   const [link, setLink] = useAutosaveField(note?.link ?? "", (v) =>
@@ -212,6 +282,7 @@ export function GuidedResearchPage() {
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   const university = universities.find((u) => u.id === schoolId);
+  const paths = university?.graduate ? GRAD_PATHS : TIME_PATHS;
 
   return (
     <div className="grid gap-3.5">
@@ -234,24 +305,26 @@ export function GuidedResearchPage() {
           <option value="">Pick a school…</option>
           {universities.map((u) => (
             <option key={u.id} value={u.id}>
-              {u.name}
+              {applicationLabel(u)}
             </option>
           ))}
         </Select>
       </div>
 
       {!university ? (
-        <p className="text-[0.9rem] text-[var(--tiny)]">Pick a school above to save links and notes per topic.</p>
+        <p className="text-[0.9rem] text-[var(--tiny)]">
+          Pick a school above to save links and notes per topic.
+        </p>
       ) : null}
 
       <div className="grid gap-3.5 @lg:grid-cols-2 @4xl:grid-cols-3">
-        {RESEARCH_CARDS.map((c) =>
+        {(university?.graduate ? GRAD_CARDS : RESEARCH_CARDS).map((c) =>
           university ? (
             <ResearchCard
               key={c.key}
               card={c}
               universityId={university.id}
-              universityName={university.name}
+              universityName={applicationLabel(university)}
               expanded={expandedKey === c.key}
               onToggle={() => setExpandedKey((k) => (k === c.key ? null : c.key))}
             />
@@ -274,15 +347,15 @@ export function GuidedResearchPage() {
         <div className="mt-3 grid gap-3.5 @xl:grid-cols-3">
           <div>
             <h3 className="font-bold">10 minutes</h3>
-            <TimeChecklist items={TIME_PATHS["10"]} />
+            <TimeChecklist key={schoolId} items={paths["10"]} />
           </div>
           <div>
             <h3 className="font-bold">30 minutes</h3>
-            <TimeChecklist items={TIME_PATHS["30"]} />
+            <TimeChecklist key={schoolId} items={paths["30"]} />
           </div>
           <div>
             <h3 className="font-bold">60 minutes</h3>
-            <TimeChecklist items={TIME_PATHS["60"]} />
+            <TimeChecklist key={schoolId} items={paths["60"]} />
           </div>
         </div>
       </GlassCard>

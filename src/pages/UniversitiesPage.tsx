@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useMemo, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { useSearchStore } from "@/store/useSearchStore";
@@ -16,23 +17,34 @@ type SortKey = "soonest" | "priority" | "alpha";
 export function UniversitiesPage() {
   const universities = useAppStore((s) => s.universities);
   const tasks = useAppStore((s) => s.tasks);
-  const query = useSearchStore((s) => s.query).trim().toLowerCase();
+  const query = useSearchStore((s) => s.query)
+    .trim()
+    .toLowerCase();
 
   const [statusFilter, setStatusFilter] = useState<UniversityStatus | "">("");
+  const [level, setLevel] = useState("");
   const [sort, setSort] = useState<SortKey>("soonest");
   const [showAllDespiteFocus, setShowAllDespiteFocus] = useState(false);
   const selectedId = useUIStore((s) => s.selectedUniversityId);
   const setSelectedId = useUIStore((s) => s.setSelectedUniversityId);
   const setAddUniversityOpen = useUIStore((s) => s.setAddUniversityOpen);
   const focusSchoolId = useAppStore((s) => s.meta.focusSchoolId);
-  const focusedSchoolName = universities.find((u) => u.id === focusSchoolId)?.name;
+  const focusedSchoolName = applicationLabel(universities.find((u) => u.id === focusSchoolId));
 
   const list = useMemo(() => {
     let items = [...universities];
 
     if (query) {
       items = items.filter((u) => {
-        const hay = [u.name, u.round, u.status, ...u.tags, u.notes.admissions, u.notes.academics, u.notes.cost]
+        const hay = [
+          applicationLabel(u),
+          u.round,
+          u.status,
+          ...u.tags,
+          u.notes.admissions,
+          u.notes.academics,
+          u.notes.cost,
+        ]
           .filter(Boolean)
           .join(" ")
           .toLowerCase();
@@ -40,6 +52,7 @@ export function UniversitiesPage() {
       });
     }
 
+    if (level) items = items.filter((u) => Boolean(u.graduate) === (level === "graduate"));
     if (statusFilter) items = items.filter((u) => u.status === statusFilter);
 
     if (focusSchoolId && !showAllDespiteFocus) items = items.filter((u) => u.id === focusSchoolId);
@@ -55,7 +68,7 @@ export function UniversitiesPage() {
     if (sort === "priority") items.sort((a, b) => priorityScore(b.priority) - priorityScore(a.priority));
 
     return items;
-  }, [universities, query, statusFilter, sort, focusSchoolId, showAllDespiteFocus]);
+  }, [universities, query, level, statusFilter, sort, focusSchoolId, showAllDespiteFocus]);
 
   const selected = selectedId ? universities.find((u) => u.id === selectedId) : undefined;
 
@@ -70,6 +83,16 @@ export function UniversitiesPage() {
           </Button>
 
           <div className="flex flex-wrap gap-2.5">
+            <Select
+              className="w-auto"
+              aria-label="Application type filter"
+              value={level}
+              onChange={(e) => setLevel(e.target.value)}
+            >
+              <option value="">All applications</option>
+              <option value="undergraduate">Undergraduate / transfer</option>
+              <option value="graduate">Graduate / professional</option>
+            </Select>
             <Select
               aria-label="Status filter"
               value={statusFilter}

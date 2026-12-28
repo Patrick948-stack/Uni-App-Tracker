@@ -28,6 +28,19 @@ const guidedResearchNoteSchema = z.object({
 });
 
 const universitySchema = z.object({
+  graduate: z
+    .object({
+      degree: z.string(),
+      program: z.string(),
+      term: z.string(),
+      faculty: z.string().optional(),
+      funding: z.string().optional(),
+      contactDate: z.string().optional(),
+      fundingDate: z.string().optional(),
+      fundingDone: z.boolean().optional(),
+      stipend: z.number().nonnegative().optional(),
+    })
+    .optional(),
   id: z.string(),
   name: z.string(),
   round: z.enum(["ED", "EA", "REA", "RD", "Rolling", "Other", ""]),

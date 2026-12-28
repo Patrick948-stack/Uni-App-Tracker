@@ -38,7 +38,20 @@ export interface GuidedResearchNote {
   done: boolean;
 }
 
+export interface GraduateProgram {
+  degree: string;
+  program: string;
+  term: string;
+  faculty?: string;
+  funding?: string;
+  contactDate?: string;
+  fundingDate?: string;
+  fundingDone?: boolean;
+  stipend?: number;
+}
+
 export interface University {
+  graduate?: GraduateProgram;
   id: string;
   name: string;
   round: ApplicationRound;

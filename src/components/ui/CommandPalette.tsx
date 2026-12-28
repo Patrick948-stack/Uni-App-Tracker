@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { Command } from "cmdk";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
@@ -101,7 +102,10 @@ export function CommandPalette() {
                 No results found.
               </Command.Empty>
 
-              <Command.Group heading="Navigate" className="px-2 py-1.5 text-[0.75rem] font-bold uppercase tracking-wide text-[var(--tiny)] [&_[cmdk-group-items]]:mt-1">
+              <Command.Group
+                heading="Navigate"
+                className="px-2 py-1.5 text-[0.75rem] font-bold uppercase tracking-wide text-[var(--tiny)] [&_[cmdk-group-items]]:mt-1"
+              >
                 {[
                   { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
                   { label: "Universities", to: "/universities", icon: GraduationCap },
@@ -123,7 +127,10 @@ export function CommandPalette() {
                 ))}
               </Command.Group>
 
-              <Command.Group heading="Actions" className="px-2 py-1.5 text-[0.75rem] font-bold uppercase tracking-wide text-[var(--tiny)] [&_[cmdk-group-items]]:mt-1">
+              <Command.Group
+                heading="Actions"
+                className="px-2 py-1.5 text-[0.75rem] font-bold uppercase tracking-wide text-[var(--tiny)] [&_[cmdk-group-items]]:mt-1"
+              >
                 <Command.Item
                   onSelect={() => run(() => setAddUniversityOpen(true))}
                   className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[0.92rem] data-[selected=true]:bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
@@ -135,7 +142,11 @@ export function CommandPalette() {
                   onSelect={() => run(toggleTheme)}
                   className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[0.92rem] data-[selected=true]:bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
                 >
-                  {theme === "dark" ? <Sun size={16} className="text-[var(--tiny)]" /> : <Moon size={16} className="text-[var(--tiny)]" />}
+                  {theme === "dark" ? (
+                    <Sun size={16} className="text-[var(--tiny)]" />
+                  ) : (
+                    <Moon size={16} className="text-[var(--tiny)]" />
+                  )}
                   Switch to {theme === "dark" ? "light" : "night"} mode
                 </Command.Item>
                 <Command.Item
@@ -155,11 +166,14 @@ export function CommandPalette() {
               </Command.Group>
 
               {universities.length > 0 && (
-                <Command.Group heading="Universities" className="px-2 py-1.5 text-[0.75rem] font-bold uppercase tracking-wide text-[var(--tiny)] [&_[cmdk-group-items]]:mt-1">
+                <Command.Group
+                  heading="Universities"
+                  className="px-2 py-1.5 text-[0.75rem] font-bold uppercase tracking-wide text-[var(--tiny)] [&_[cmdk-group-items]]:mt-1"
+                >
                   {universities.map((u) => (
                     <Command.Item
                       key={u.id}
-                      value={`university ${u.name}`}
+                      value={`university ${applicationLabel(u)}`}
                       onSelect={() =>
                         run(() => {
                           setSelectedUniversityId(u.id);
@@ -169,7 +183,7 @@ export function CommandPalette() {
                       className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[0.92rem] data-[selected=true]:bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
                     >
                       <GraduationCap size={16} className="text-[var(--tiny)]" />
-                      Open {u.name}
+                      Open {applicationLabel(u)}
                     </Command.Item>
                   ))}
                 </Command.Group>

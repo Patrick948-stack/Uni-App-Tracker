@@ -47,7 +47,7 @@ test("use the planner with keyboard controls", async ({ page }) => {
   const school = page.getByLabel("Planner school");
   await school.focus();
   await press("e");
-  await press("Enter");
+  await expect(school).not.toHaveValue("");
   await press("Tab");
   await press("Tab");
   await expect(page.getByRole("button", { name: "Letters & interviews" })).toBeFocused();

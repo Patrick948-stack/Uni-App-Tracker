@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { Trash2 } from "lucide-react";
 import { formatDate } from "@/lib/dates";
 import { Button } from "@/components/ui/Button";
@@ -22,7 +23,7 @@ export function TaskListItem({
         <div className="min-w-0">
           <div className="font-extrabold tracking-tight">{task.title}</div>
           <div className="text-[0.85rem] text-[var(--tiny)]">
-            {university ? `${university.name} • ` : ""}
+            {university ? `${applicationLabel(university)} • ` : ""}
             {task.dueDate ? formatDate(task.dueDate) : "No due date"} • {task.priority || "normal"}
           </div>
           {task.notes && <div className="mt-1.5 text-[0.85rem] text-[var(--tiny)]">{task.notes}</div>}

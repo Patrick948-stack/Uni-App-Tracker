@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { CalendarDays, Download } from "lucide-react";
@@ -140,7 +141,7 @@ function Offer({ school }: { school: University }) {
   const net = netCost(school);
   return (
     <GlassCard className="grid gap-4 content-start">
-      <h2 className="font-bold text-lg">{school.name}</h2>
+      <h2 className="font-bold text-lg">{applicationLabel(school)}</h2>
       <Meter
         value={done}
         max={total}
@@ -171,6 +172,31 @@ function Offer({ school }: { school: University }) {
           {net === null ? "Enter both amounts" : currency.format(net)}
         </p>
       </div>
+      {school.graduate && (
+        <>
+          <label>
+            Annual stipend (USD)
+            <Input
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Unknown"
+              value={school.graduate.stipend ?? ""}
+              onChange={(e) =>
+                update(school.id, {
+                  graduate: {
+                    ...school.graduate!,
+                    stipend: e.target.value === "" ? undefined : Math.max(0, e.target.valueAsNumber),
+                  },
+                })
+              }
+            />
+          </label>
+          <p className="text-sm text-[var(--muted)]">
+            Include tuition waivers in grants. Stipends appear separately and do not reduce net cost.
+          </p>
+        </>
+      )}
       {school.links.npc.trim() && isValidUrl(school.links.npc) && (
         <a className="underline" href={school.links.npc} target="_blank" rel="noreferrer">
           Net price calculator ↗
@@ -211,7 +237,7 @@ export default function PlannerPage() {
           <option value="">All schools</option>
           {schools.map((u) => (
             <option key={u.id} value={u.id}>
-              {u.name}
+              {applicationLabel(u)}
             </option>
           ))}
         </Select>
@@ -304,7 +330,7 @@ export default function PlannerPage() {
           <p>Use annual amounts in USD. Exclude loans and work-study from grants. Enter 0 for no aid.</p>
           <div className="grid gap-3 @xl:grid-cols-2 @4xl:grid-cols-3">
             {schools
-              .filter((u) => (!id || u.id === id) && u.name.toLowerCase().includes(query))
+              .filter((u) => (!id || u.id === id) && applicationLabel(u).toLowerCase().includes(query))
               .map((u) => (
                 <Offer key={u.id} school={u} />
               ))}

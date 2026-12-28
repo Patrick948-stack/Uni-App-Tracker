@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/store/useToastStore";
@@ -82,7 +83,7 @@ export function TaskModal({
             <option value="">(Global / none)</option>
             {universities.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.name}
+                {applicationLabel(u)}
               </option>
             ))}
           </Select>
@@ -93,7 +94,11 @@ export function TaskModal({
         </FormRow>
 
         <FormRow label="Priority" htmlFor="m_task_priority">
-          <Select id="m_task_priority" value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
+          <Select
+            id="m_task_priority"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as Priority)}
+          >
             <option value="low">low</option>
             <option value="normal">normal</option>
             <option value="high">high</option>
@@ -101,7 +106,12 @@ export function TaskModal({
         </FormRow>
 
         <FormRow label="Notes" htmlFor="m_task_notes">
-          <Textarea id="m_task_notes" placeholder="Optional…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <Textarea
+            id="m_task_notes"
+            placeholder="Optional…"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
         </FormRow>
       </div>
     </Modal>

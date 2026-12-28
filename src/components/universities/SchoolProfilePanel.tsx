@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { ProgramDetails } from "./ProgramFields";
+import { applicationLabel } from "@/lib/program";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import { Trash2 } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
@@ -55,6 +57,10 @@ function NotesTab({
 export function SchoolProfilePanel({ university, onClose }: { university: University; onClose: () => void }) {
   const updateUniversity = useAppStore((s) => s.updateUniversity);
   const removeUniversity = useAppStore((s) => s.removeUniversity);
+  const panel = useRef<HTMLElement>(null);
+  useEffect(() => {
+    panel.current?.focus();
+  }, [university.id]);
   const [tab, setTab] = useState<TabKey>("admissions");
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
@@ -77,11 +83,14 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
       className="mt-3.5 min-w-0"
+      tabIndex={-1}
+      ref={panel}
+      style={{ scrollMarginTop: "9rem" }}
       aria-label="School profile"
     >
       <header className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-[1.1rem] font-bold">{university.name}</h2>
+          <h2 className="text-[1.1rem] font-bold">{applicationLabel(university)}</h2>
           <p className="text-[0.85rem] text-[var(--tiny)]">
             {university.round || "—"} • Deadline: {formatDate(university.deadline)}
           </p>
@@ -90,7 +99,7 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Delete ${university.name}`}
+            aria-label={`Delete ${applicationLabel(university)}`}
             onClick={() => setConfirmDeleteOpen(true)}
           >
             <Trash2 size={17} />
@@ -99,9 +108,16 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
         </div>
       </header>
 
+      <ProgramDetails school={university} />
       <div className="mb-2.5 flex gap-2 overflow-x-auto pb-1.5" role="tablist" aria-label="School sections">
         {TABS.map((t) => (
-          <Chip key={t.key} role="tab" active={tab === t.key} onClick={() => setTab(t.key)}>
+          <Chip
+            key={t.key}
+            role="tab"
+            aria-selected={tab === t.key}
+            active={tab === t.key}
+            onClick={() => setTab(t.key)}
+          >
             {t.label}
           </Chip>
         ))}
@@ -118,7 +134,10 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
             <h3 className="mb-3 font-bold">Links</h3>
             <div className="grid gap-3">
               <div className="grid gap-2">
-                <label htmlFor="profileAdmissions" className="text-[0.92rem] font-semibold text-[var(--muted)]">
+                <label
+                  htmlFor="profileAdmissions"
+                  className="text-[0.92rem] font-semibold text-[var(--muted)]"
+                >
                   Admissions page
                 </label>
                 <UrlField
@@ -170,7 +189,11 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
         <NotesTab
           university={university}
           field="academics"
-          placeholder="Majors you care about, departments, degree requirements, catalog highlights…"
+          placeholder={
+            university.graduate
+              ? "Thesis, rotations, milestones and research fit…"
+              : "Majors, degree requirements and catalog highlights…"
+          }
         />
       )}
 
@@ -189,7 +212,10 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
             }
             onRemove={(i) =>
               updateUniversity(university.id, {
-                lists: { ...university.lists, courses: university.lists.courses.filter((_, idx) => idx !== i) },
+                lists: {
+                  ...university.lists,
+                  courses: university.lists.courses.filter((_, idx) => idx !== i),
+                },
               })
             }
           />
@@ -210,7 +236,10 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
             }
             onRemove={(i) =>
               updateUniversity(university.id, {
-                lists: { ...university.lists, research: university.lists.research.filter((_, idx) => idx !== i) },
+                lists: {
+                  ...university.lists,
+                  research: university.lists.research.filter((_, idx) => idx !== i),
+                },
               })
             }
           />
@@ -248,7 +277,11 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
       )}
 
       {tab === "cost" && (
-        <NotesTab university={university} field="cost" placeholder="NPC link, scholarships, aid policies, dealbreakers…" />
+        <NotesTab
+          university={university}
+          field="cost"
+          placeholder="NPC link, scholarships, aid policies, dealbreakers…"
+        />
       )}
 
       {tab === "outcomes" && (
@@ -262,7 +295,7 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
       <Modal
         open={confirmDeleteOpen}
         onClose={() => setConfirmDeleteOpen(false)}
-        title={`Delete ${university.name}?`}
+        title={`Delete ${applicationLabel(university)}?`}
         footer={
           <>
             <Button onClick={() => setConfirmDeleteOpen(false)}>Cancel</Button>
@@ -272,7 +305,7 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
                 removeUniversity(university.id);
                 setConfirmDeleteOpen(false);
                 onClose();
-                toast(`${university.name} deleted.`, "success");
+                toast(`${applicationLabel(university)} deleted.`, "success");
               }}
             >
               Delete
@@ -281,7 +314,8 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
         }
       >
         <p className="text-[var(--muted)]">
-          This permanently removes {university.name} along with its tasks and essays. This can't be undone.
+          This permanently removes {applicationLabel(university)} along with its tasks and essays. This can't
+          be undone.
         </p>
       </Modal>
     </motion.section>

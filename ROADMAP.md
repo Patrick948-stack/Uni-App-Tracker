@@ -24,7 +24,7 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 ## Verify and release
 - [ ] Check production build, lint, browser suite and phone layout. Document usage and limitations.
 - [ ] Audit keyboard and screen reader flows on real devices.
-- [ ] Prepare opt-in demo hosting with sample data and route fallback.
+- [x] Prepare opt-in demo hosting with sample data and route fallback.
 - [ ] Design authenticated sync, revocable reviewer access, calendar subscriptions and email reminders with privacy controls before enabling network services.
 - [ ] Evaluate native mobile support after testing the responsive workflows.
 
@@ -42,11 +42,11 @@ Compare planning workflows against [Common App requirements](https://recsupport.
 
 ## Public release gates
 - [x] Original name, scalable logo and consistent responsive layout.
-- [ ] MIT source and a zero-cost static hosting workflow.
+- [x] MIT source and a zero-cost static hosting workflow.
 - [x] Separate encrypted local workspaces, explicit lock, idle lock and encrypted backup transfer.
 - [x] Verify independent concurrent users, incorrect passphrases, recovery and return to saved essays. Block release on failed isolation.
 
 ## Graduate applications
-- [ ] Separate degrees, programs and entry terms at the same institution across search, tasks, essays and exports.
-- [ ] Add faculty outreach, funding deadlines, stipend terms, graduate research guidance, writing starters and a customizable checklist.
-- [ ] Verify multiple programs survive locking, reopening and encrypted transfer.
+- [x] Separate degrees, programs and entry terms at the same institution across search, tasks, essays and exports.
+- [x] Add faculty outreach, funding deadlines, stipend terms, graduate research guidance, writing starters and a customizable checklist.
+- [x] Verify multiple programs survive locking, reopening and encrypted transfer.

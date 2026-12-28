@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useMemo, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { useSearchStore } from "@/store/useSearchStore";
@@ -45,7 +46,7 @@ export function EssaysPage() {
         <GlassCard>
           <header className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[1.05rem] font-bold">Essay list</h2>
-            <div className="flex gap-2.5">
+            <div className="flex max-w-full min-w-0 gap-2.5">
               <Select
                 aria-label="Select school"
                 value={schoolId}
@@ -58,12 +59,13 @@ export function EssaysPage() {
                 <option value="">Pick a school…</option>
                 {universities.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.name}
+                    {applicationLabel(u)}
                   </option>
                 ))}
               </Select>
               <Button
                 size="sm"
+                className="shrink-0"
                 onClick={() => (schoolId ? setAddOpen(true) : undefined)}
                 disabled={!schoolId}
               >

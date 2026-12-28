@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { daysUntil } from "./dates";
 import type { Task, University } from "@/types";
 
@@ -13,7 +14,7 @@ export function netCost(u: University) {
 }
 
 export function agenda(schools: University[], tasks: Task[]) {
-  const names = new Map(schools.map((u) => [u.id, u.name]));
+  const names = new Map(schools.map((u) => [u.id, applicationLabel(u)]));
   const rows: {
     id: string;
     date: string;
@@ -29,6 +30,9 @@ export function agenda(schools: University[], tasks: Task[]) {
     rows.push({ id, date, title, school: names.get(schoolId) ?? "", schoolId, days, task });
   }
   for (const u of schools) {
+    if (!u.graduate?.fundingDone)
+      add("funding-" + u.id, u.graduate?.fundingDate, "Funding application", u.id);
+    add("faculty-" + u.id, u.graduate?.contactDate, "Faculty follow-up", u.id);
     if (applying(u)) add("apply-" + u.id, u.deadline, `Application ${u.round}`.trim(), u.id);
     if (!u.interviewDone) add("interview-" + u.id, u.interview, "Interview", u.id);
     if (!["Accepted", "Rejected", "Waitlisted"].includes(u.pipelineStage))
@@ -68,13 +72,33 @@ function spreadsheet(name: string, rows: unknown[][]) {
 
 export function schoolsCSV(schools: University[]) {
   spreadsheet("schools", [
-    ["School", "Round", "Deadline", "Stage", "Annual cost USD", "Grants USD", "Net USD"],
-    ...schools.map((u) => [u.name, u.round, u.deadline, u.pipelineStage, u.annualCost, u.grants, netCost(u)]),
+    [
+      "School",
+      "Round",
+      "Deadline",
+      "Stage",
+      "Annual cost USD",
+      "Grants USD",
+      "Net USD",
+      "Stipend USD",
+      "Funding deadline",
+    ],
+    ...schools.map((u) => [
+      applicationLabel(u),
+      u.round,
+      u.deadline,
+      u.pipelineStage,
+      u.annualCost,
+      u.grants,
+      netCost(u),
+      u.graduate?.stipend,
+      u.graduate?.fundingDate,
+    ]),
   ]);
 }
 
 export function tasksCSV(schools: University[], tasks: Task[]) {
-  const names = new Map(schools.map((u) => [u.id, u.name]));
+  const names = new Map(schools.map((u) => [u.id, applicationLabel(u)]));
   spreadsheet("tasks", [
     ["Task", "School", "Due", "Priority", "Status"],
     ...tasks.map((t) => [t.title, names.get(t.universityId), t.dueDate, t.priority, t.status]),

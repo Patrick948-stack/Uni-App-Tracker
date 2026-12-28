@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAppStore } from "@/store/useAppStore";
@@ -44,35 +43,24 @@ function App() {
         <CommandPalette />
       </Suspense>
       <ShortcutsOverlay />
-      <AnimatePresence mode="wait">
-        {!hasData ? (
-          <motion.div key="onboarding" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-            <OnboardingScreen />
-          </motion.div>
-        ) : (
-          <motion.div
-            key="app"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Routes>
-              <Route element={<AppShell />}>
-                <Route index element={<Navigate to="/dashboard" replace />} />
-                <Route path="dashboard" element={<DashboardPage />} />
-                <Route path="universities" element={<UniversitiesPage />} />
-                <Route path="guided" element={<GuidedResearchPage />} />
-                <Route path="planner" element={<PlannerPage />} />
-                <Route path="tasks" element={<TasksPage />} />
-                <Route path="essays" element={<EssaysPage />} />
-                <Route path="tracking" element={<TrackingPage />} />
-                <Route path="storage" element={<StoragePage />} />
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Route>
-            </Routes>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {!hasData ? (
+        <OnboardingScreen />
+      ) : (
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="universities" element={<UniversitiesPage />} />
+            <Route path="guided" element={<GuidedResearchPage />} />
+            <Route path="planner" element={<PlannerPage />} />
+            <Route path="tasks" element={<TasksPage />} />
+            <Route path="essays" element={<EssaysPage />} />
+            <Route path="tracking" element={<TrackingPage />} />
+            <Route path="storage" element={<StoragePage />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          </Route>
+        </Routes>
+      )}
     </>
   );
 }

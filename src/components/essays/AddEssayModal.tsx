@@ -89,6 +89,15 @@ export function AddEssayModal({
           <option value="Tell a story about a community you belong to. What did you learn from one person in it?">
             Community
           </option>
+          <option value="What question drives your graduate study? Connect your preparation and a specific project to this program’s faculty, methods and your goals.">
+            Statement of purpose
+          </option>
+          <option value="Identify an open research question, summarize what is known and explain your methods, constraints and expected contribution.">
+            Research proposal
+          </option>
+          <option value="Describe your preparation for a teaching or research assistantship. Give an example of mentoring, teaching or research and explain what you learned.">
+            Assistantship statement
+          </option>
           <option value="What have you built at your current school, and what specific next step motivates a transfer?">
             Transfer goals
           </option>

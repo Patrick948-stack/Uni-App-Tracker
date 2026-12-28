@@ -1,3 +1,4 @@
+import { applicationLabel } from "@/lib/program";
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { useAppStore } from "@/store/useAppStore";
@@ -26,7 +27,12 @@ function PortalAndNotes({ universityId }: { universityId: string }) {
         <label htmlFor="trackingPortal" className="text-[0.92rem] font-semibold text-[var(--muted)]">
           Portal link
         </label>
-        <UrlField id="trackingPortal" placeholder="https://…" value={portal} onChange={(e) => setPortal(e.target.value)} />
+        <UrlField
+          id="trackingPortal"
+          placeholder="https://…"
+          value={portal}
+          onChange={(e) => setPortal(e.target.value)}
+        />
       </div>
       <div className="grid gap-2">
         <label htmlFor="trackingCreds" className="text-[0.92rem] font-semibold text-[var(--muted)]">
@@ -64,11 +70,16 @@ export function TrackingPage() {
       <GlassCard>
         <header className="flex items-center justify-between gap-3">
           <h2 className="text-[1.05rem] font-bold">Status pipeline</h2>
-          <Select aria-label="Select school" value={schoolId} onChange={(e) => setSchoolId(e.target.value)} className="w-auto">
+          <Select
+            aria-label="Select school"
+            value={schoolId}
+            onChange={(e) => setSchoolId(e.target.value)}
+            className="w-auto"
+          >
             <option value="">Pick a school…</option>
             {universities.map((u) => (
               <option key={u.id} value={u.id}>
-                {u.name}
+                {applicationLabel(u)}
               </option>
             ))}
           </Select>
@@ -111,7 +122,9 @@ export function TrackingPage() {
                         )}
                         aria-label={item.done ? "Mark as not done" : "Mark as done"}
                       />
-                      <span className={cn("flex-1", item.done && "line-through opacity-60")}>{item.label}</span>
+                      <span className={cn("flex-1", item.done && "line-through opacity-60")}>
+                        {item.label}
+                      </span>
                       <button
                         type="button"
                         onClick={() => removeCheckItem(university.id, item.id)}
