@@ -13,7 +13,7 @@ import { GlassCard } from "@/components/ui/GlassCard";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Field";
 import { Meter } from "@/components/ui/Meter";
-import { PipelineChart } from "@/components/dashboard/PipelineChart";
+import { PipelineChart, ProgressHistory } from "@/components/dashboard/PipelineChart";
 
 export function DashboardPage() {
   const universities = useAppStore((s) => s.universities);
@@ -136,24 +136,10 @@ export function DashboardPage() {
               const clickable = !!t.universityId;
               return (
                 <li key={t.id}>
-                  <div
-                    onClick={clickable ? () => openSchool(t.universityId) : undefined}
-                    role={clickable ? "button" : undefined}
-                    tabIndex={clickable ? 0 : undefined}
-                    onKeyDown={
-                      clickable
-                        ? (e) => {
-                            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSchool(t.universityId); }
-                          }
-                        : undefined
-                    }
-                    className={cn(
-                      "flex w-full items-start justify-between gap-3 rounded-2xl border border-[color-mix(in_srgb,var(--glass-border)_70%,transparent)] bg-[color-mix(in_srgb,var(--glass-bg-2)_70%,transparent)] p-3 text-left shadow-[0_10px_24px_rgba(0,0,0,0.08)]",
-                      clickable && "cursor-pointer transition-shadow hover:shadow-[0_10px_24px_rgba(0,0,0,0.16)]",
-                    )}
-                  >
+                  <div className="flex w-full items-start justify-between gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-2)] p-3">
                     <div>
-                      <div className="font-extrabold tracking-tight">{t.title}</div>
+                      {clickable ? <button type="button" className="text-left font-bold tracking-tight hover:underline" onClick={() => openSchool(t.universityId)}>{t.title}</button> :
+                         <p className="font-bold tracking-tight">{t.title}</p>}
                       <div className="text-[0.85rem] text-[var(--tiny)]">
                         {t.universityId && getUniName(t.universityId) ? `${getUniName(t.universityId)} • ` : ""}
                         {t.dueDate ? formatDate(t.dueDate) : "No due date"} • {t.priority || "normal"}
@@ -224,6 +210,7 @@ export function DashboardPage() {
         </GlassCard>
       </div>
 
+      {tasks.length > 0 && <GlassCard><ProgressHistory /></GlassCard>}
       <GlassCard>
         <header>
           <h2 className="text-[1.05rem] font-bold">Focus mode</h2>

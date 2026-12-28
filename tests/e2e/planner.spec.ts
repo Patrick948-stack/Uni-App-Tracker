@@ -48,6 +48,9 @@ test('plan requests, compare offers and export filtered dates', async ({page}) =
   await expect(page.getByText('Dated items (1)')).toBeVisible();
   await button('Example University').click();
   await expect(page).toHaveURL(/universities/);
+  await page.getByRole('link',{name:'Dashboard'}).click();
+  await page.getByText('Task completion history').click();
+  await expect(page.getByText('1 of 2 done',{exact:true})).toBeVisible();
 });
 
 test('phone navigation and dark mode', async ({page}) => {

@@ -11,9 +11,7 @@ import { ShortcutsOverlay } from "@/components/ui/ShortcutsOverlay";
 import { OnboardingScreen } from "@/screens/OnboardingScreen";
 import { AppShell } from "@/components/layout/AppShell";
 
-// Route-level code splitting: each page (and the two heaviest third-party
-// deps, cmdk and Recharts, pulled in by CommandPalette and DashboardPage)
-// ships as its own chunk instead of one large initial bundle.
+// Load page code only as students navigate.
 const CommandPalette = lazy(() =>
   import("@/components/ui/CommandPalette").then((m) => ({ default: m.CommandPalette })),
 );

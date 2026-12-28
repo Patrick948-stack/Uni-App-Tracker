@@ -46,7 +46,7 @@ export function UniversityCard({
             {done}/{total}
           </span>
         </div>
-        <ProgressBar pct={pct} className="mt-2" />
+        <ProgressBar label={university.name + " task completion"} pct={pct} className="mt-2" />
       </div>
     </GlassCard>
   );

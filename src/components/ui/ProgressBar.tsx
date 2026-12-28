@@ -2,17 +2,19 @@ import { motion } from "motion/react";
 import { cn } from "@/lib/cn";
 
 export function ProgressBar({
+  label = "Task completion",
   pct,
   indeterminate = false,
   className,
 }: {
+  label?: string;
   pct?: number;
   indeterminate?: boolean;
   className?: string;
 }) {
   return (
     <div
-      role="progressbar"
+      role="progressbar" aria-label={label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={indeterminate ? undefined : pct}

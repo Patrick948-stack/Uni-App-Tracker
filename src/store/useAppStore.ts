@@ -81,6 +81,7 @@ interface AppActions {
   loadDemoData: () => void;
   importState: (data: unknown) => boolean;
   resetAll: () => void;
+  recordProgress: () => void;
   maybeDailySnapshot: () => void;
 }
 
@@ -268,6 +269,18 @@ export const useAppStore = create<AppStore>()(
       },
 
       resetAll: () => set(defaultState()),
+
+      recordProgress: () => {
+        const {tasks,meta} = get();
+        const log = meta.progress ?? [];
+        if (!tasks.length && !log.length) return;
+        const date = new Date().toISOString().slice(0,10);
+        const done = tasks.filter(t=>t.status==="done").length;
+        const previous = log.at(-1);
+        if (previous?.date === date && previous.done === done && previous.total === tasks.length) return;
+        const progress = [...log.filter(day=>day.date!==date).slice(-13),{date,done,total:tasks.length}];
+        set({meta:{...meta,progress}});
+      },
 
       maybeDailySnapshot: () => {
         const s = get();

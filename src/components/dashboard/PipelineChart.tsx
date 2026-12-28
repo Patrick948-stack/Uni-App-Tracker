@@ -1,66 +1,41 @@
-import { useMemo } from "react";
-import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { PIPELINE_STAGES } from "@/types";
 import type { University } from "@/types";
+import { useAppStore } from "@/store/useAppStore";
+import { formatDate } from "@/lib/dates";
 
-// Single-hue ordinal ramp: pipeline stage is a funnel position, not an
-// independent category, so every bar shares one hue and only its lightness
-// (via opacity, which reads consistently on both light and dark surfaces)
-// steps up as a school moves further through the pipeline.
-function opacityForStep(index: number, total: number): number {
-  const min = 0.35;
-  const max = 1;
-  if (total <= 1) return max;
-  return min + ((max - min) * index) / (total - 1);
+function Bar({value, max}: {value:number; max:number}) {
+  return <div aria-hidden className="mt-1.5 h-2 rounded-full bg-blue-500/15">
+    <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-violet-500"
+      style={{width: max ? value/max*100+"%" : "0%"}} />
+  </div>;
 }
 
-export function PipelineChart({ universities }: { universities: University[] }) {
-  const data = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const u of universities) counts.set(u.pipelineStage, (counts.get(u.pipelineStage) ?? 0) + 1);
+export function PipelineChart({universities}: {universities:University[]}) {
+  const counts = new Map<string,number>();
+  for (const school of universities) counts.set(school.pipelineStage,(counts.get(school.pipelineStage) ?? 0)+1);
+  return <ul className="grid gap-2">
+    {PIPELINE_STAGES.filter(stage=>counts.has(stage)).map(stage=><li key={stage}>
+      <div className="flex justify-between gap-1 text-sm">
+        <span>{stage}</span><span className="font-semibold">{counts.get(stage)}</span>
+      </div>
+      <Bar value={counts.get(stage)!} max={universities.length}/>
+    </li>)}
+    {!universities.length && <li>Add a school to start tracking.</li>}
+  </ul>;
+}
 
-    return PIPELINE_STAGES.map((stage, i) => ({
-      stage,
-      count: counts.get(stage) ?? 0,
-      opacity: opacityForStep(i, PIPELINE_STAGES.length),
-    })).filter((d) => d.count > 0);
-  }, [universities]);
-
-  if (data.length === 0) {
-    return <p className="text-[var(--muted)]">Move a school through the pipeline to see this chart.</p>;
-  }
-
-  return (
-    <ResponsiveContainer width="100%" height={Math.max(120, data.length * 40)}>
-      <BarChart data={data} layout="vertical" margin={{ top: 4, right: 28, bottom: 4, left: 4 }}>
-        <XAxis type="number" hide />
-        <YAxis
-          type="category"
-          dataKey="stage"
-          width={130}
-          tickLine={false}
-          axisLine={false}
-          tick={{ fill: "var(--tiny)", fontSize: 12.5 }}
-        />
-        <Tooltip
-          cursor={{ fill: "color-mix(in srgb, var(--color-accent) 8%, transparent)" }}
-          contentStyle={{
-            background: "var(--glass-bg)",
-            border: "1px solid var(--glass-border)",
-            borderRadius: 12,
-            fontSize: 13,
-            color: "var(--text)",
-            backdropFilter: "blur(12px)",
-          }}
-          formatter={(value) => [`${value} school${value === 1 ? "" : "s"}`, ""]}
-        />
-        <Bar dataKey="count" radius={[0, 4, 4, 0]} maxBarSize={18}>
-          {data.map((d) => (
-            <Cell key={d.stage} fill="var(--color-accent)" fillOpacity={d.opacity} />
-          ))}
-          <LabelList dataKey="count" position="right" style={{ fill: "var(--text)", fontSize: 12.5, fontWeight: 700 }} />
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  );
+export function ProgressHistory() {
+  const log = useAppStore(s=>s.meta.progress);
+  if (!log?.length) return null;
+  return <details>
+    <summary className="cursor-pointer font-semibold">Task completion history</summary>
+    <p className="text-sm text-[var(--muted)] my-3">Last saved totals across all schools on up to 14 active days. Dates use UTC.</p>
+    <ol className="grid gap-3">
+      {log.slice().reverse().map(day=><li key={day.date}>
+        <div className="flex justify-between text-sm"><time dateTime={day.date}>{formatDate(day.date)}</time>
+        <span>{day.done} of {day.total} done</span></div>
+        <Bar value={day.done} max={day.total}/>
+      </li>)}
+    </ol>
+  </details>;
 }

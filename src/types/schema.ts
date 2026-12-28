@@ -114,6 +114,9 @@ const essaySnapshotSchema = z.object({
 const dailySnapshotSchema = z.object({ contents:z.string().optional(), id: z.string(), title: z.string(), createdAt: z.string() });
 
 const appMetaSchema = z.object({
+  progress: z.array(z.object({
+    date:z.iso.date(), done:z.number().int().nonnegative(), total:z.number().int().nonnegative(),
+  })).max(14).optional(),
   version: z.literal(2),
   createdAt: z.string(),
   theme: z.enum(["light", "dark"]),

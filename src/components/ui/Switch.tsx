@@ -20,7 +20,7 @@ export function Switch({
           onChange={(e) => onChange(e.target.checked)}
         />
         <span
-          className="absolute inset-0 rounded-full border border-white/30 bg-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-colors duration-200 peer-checked:bg-gradient-to-b peer-checked:from-[color-mix(in_srgb,var(--color-accent)_70%,transparent)] peer-checked:to-[color-mix(in_srgb,var(--color-accent-2)_40%,transparent)]"
+          className="absolute inset-0 rounded-full border border-[var(--field-border)] bg-slate-400 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-colors duration-200 peer-checked:bg-gradient-to-b peer-checked:from-[color-mix(in_srgb,var(--color-accent)_70%,transparent)] peer-checked:to-[color-mix(in_srgb,var(--color-accent-2)_40%,transparent)]"
           aria-hidden="true"
         />
         <span

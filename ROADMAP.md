@@ -19,7 +19,7 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 - [x] Offer optional essay starters without overwriting drafts.
 - [x] Print or save a clean essay copy as PDF.
 - [x] Show per-school task and checklist progress.
-- [ ] Add historical progress charts after collecting real history.
+- [x] Add historical progress charts after collecting real history.
 
 ## Verify and release
 - [ ] Check production build, lint, browser suite and phone layout. Document usage and limitations.

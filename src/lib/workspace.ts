@@ -100,7 +100,11 @@ export async function enter(name: string, password: string, mode: "create" | "op
           }
         });
       };
-      useAppStore.subscribe(retry);
+      useAppStore.subscribe((state,previous) => {
+        if (state.tasks !== previous.tasks) state.recordProgress();
+        retry();
+      });
+      useAppStore.getState().recordProgress();
       window.addEventListener("beforeunload", event => {
         if (useSaveState.getState().status !== "Saved") event.preventDefault();
       });

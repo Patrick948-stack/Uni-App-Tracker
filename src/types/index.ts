@@ -128,6 +128,7 @@ export interface DailySnapshot {
 }
 
 export interface AppMeta {
+  progress?: {date:string; done:number; total:number}[];
   version: number;
   createdAt: string;
   theme: "light" | "dark";

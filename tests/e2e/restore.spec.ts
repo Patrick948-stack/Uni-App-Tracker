@@ -93,3 +93,30 @@ test('storage failure shows a retry and permits an emergency encrypted download'
   await login(page);
   await expect(page.locator('#richEditor')).toHaveText('Last revision');
 });
+
+test('locks an inactive workspace', async ({page}) => {
+  await page.clock.install();
+  await seedApp(page);
+  await page.getByText('Saved',{exact:true}).waitFor();
+  await page.clock.fastForward(16*60000);
+  await expect(page.locator('#password')).toBeVisible();
+  await expect(page.getByText('Example University')).toHaveCount(0);
+});
+
+test('old device data is protected only after a successful migration', async ({page}) => {
+  await page.goto('/');
+  await page.evaluate(()=>localStorage.setItem('uah:v2',JSON.stringify({state:{
+    meta:{version:2,createdAt:'',theme:'light',focusSchoolId:null,autoSnapshot:false},
+    universities:[],tasks:[{id:'t',universityId:'',title:'Original task',dueDate:'',priority:'normal',status:'todo',notes:''}],
+    essays:[],storyVault:[],reusableBlocks:[],snapshots:[],dailySnapshots:[]
+  }})));
+  await page.reload();
+  await page.getByLabel('Workspace action').selectOption('migrate');
+  await page.locator('#confirm').fill(pass);
+  await login(page);
+  await expect(page.getByText('Original task')).toBeVisible();
+  expect(await page.evaluate(()=>localStorage.getItem('uah:v2'))).toBeNull();
+  await page.reload();
+  await login(page);
+  await expect(page.getByText('Original task')).toBeVisible();
+});
