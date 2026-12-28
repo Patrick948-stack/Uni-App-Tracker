@@ -1,5 +1,7 @@
 import {
   accountId,
+  resetAccount,
+  enableRecovery,
   authenticate,
   connect,
   hosted,
@@ -15,7 +17,11 @@ const encoder = new TextEncoder();
 // Keep the original storage and file identifiers so early builds still open.
 const prefix = "admitleaf:1:";
 const legacy = "uah:v2";
-export const useSaveState = create<{ sync?: SyncStatus; status: "Saving" | "Saved" | "Unsaved" }>(() => ({
+export const useSaveState = create<{
+  enroll?: { email: string; verify: (code: string) => Promise<void> };
+  sync?: SyncStatus;
+  status: "Saving" | "Saved" | "Unsaved";
+}>(() => ({
   status: "Saved",
 }));
 
@@ -32,7 +38,7 @@ function decode(value: string) {
   return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
 }
 
-async function derive(password: string, salt: string) {
+async function derive(password: string, salt: string, extractable = false) {
   const material = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, [
     "deriveKey",
   ]);
@@ -40,9 +46,16 @@ async function derive(password: string, salt: string) {
     { name: "PBKDF2", salt: decode(salt), iterations: 600000, hash: "SHA-256" },
     material,
     { name: "AES-GCM", length: 256 },
-    false,
+    extractable,
     ["encrypt", "decrypt"],
   );
+}
+
+const exportKey = async (key: CryptoKey) => encode(new Uint8Array(await crypto.subtle.exportKey("raw", key)));
+export async function resetPassword(email: string, password: string, code: string) {
+  const salt = encode(crypto.getRandomValues(new Uint8Array(16)));
+  const key = await derive(password, salt, true);
+  await resetAccount(email.trim().toLowerCase(), password, salt, await exportKey(key), code);
 }
 
 let pending = Promise.resolve();
@@ -88,6 +101,7 @@ export async function enter(
   file?: File,
   sync = false,
   oldName = "",
+  code = "",
 ) {
   if (!navigator.locks || !crypto.subtle) throw Error("Use a modern browser over HTTPS or localhost.");
   const email = name.trim().toLowerCase();
@@ -128,7 +142,7 @@ export async function enter(
         if ((mode === "restore" || mode === "open" || mode === "link") && record?.format !== "admitleaf-1")
           throw Error("Choose a Quill encrypted backup.");
         const salt = record?.salt ?? encode(crypto.getRandomValues(new Uint8Array(16)));
-        const key = await derive(password, salt);
+        const key = await derive(password, salt, !!code || session?.verified === false);
         if (record) {
           const bytes = await crypto.subtle.decrypt(
             { name: "AES-GCM", iv: decode(record.iv) },
@@ -159,7 +173,12 @@ export async function enter(
         if (hosted && (mode === "link" || (mode === "create" && sync))) {
           if (mode === "link" && source !== id && localStorage.getItem(source) !== JSON.stringify(cached))
             throw Error("Close your other tab and try again.");
-          session = await authenticate(email, password, JSON.parse(await encrypt()));
+          session = await authenticate(
+            email,
+            password,
+            JSON.parse(await encrypt()),
+            code ? { email, key: await exportKey(key), code } : undefined,
+          );
           record = session.record;
         }
         const notify = (sync: SyncStatus) => useSaveState.setState({ sync });
@@ -170,7 +189,7 @@ export async function enter(
             alert(
               "Another device saved changes first. Opening that version. To see your separate edits, sign in on this device with the name " +
                 copy +
-                " and the same password. Save this name.",
+                " and the password used for those edits. Save this name.",
             );
           }
           localStorage.setItem(
@@ -181,6 +200,18 @@ export async function enter(
             }),
           );
           connection = connect(id, session, notify);
+          if (session.verified === false) {
+            const token = session.token;
+            useSaveState.setState({
+              enroll: {
+                email,
+                verify: async (code) => {
+                  await enableRecovery(token, email, await exportKey(key), code);
+                  useSaveState.setState({ enroll: undefined });
+                },
+              },
+            });
+          }
         } else if (cached?.cloud) notify("Sign in again");
         else if (!current) localStorage.setItem(id, await encrypt());
         async function write() {

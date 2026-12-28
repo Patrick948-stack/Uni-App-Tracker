@@ -1,6 +1,6 @@
-import { hosted } from "@/lib/cloud";
+import { hosted, sendCode } from "@/lib/cloud";
 import { useEffect, useState, type ReactNode } from "react";
-import { enter, hasLegacy, lock, retrySync, retrySave, useSaveState } from "@/lib/workspace";
+import { resetPassword, enter, hasLegacy, lock, retrySync, retrySave, useSaveState } from "@/lib/workspace";
 import { exportJSON } from "@/lib/backup";
 import { Button } from "@/components/ui/Button";
 import { Input, FormRow } from "@/components/ui/Field";
@@ -14,11 +14,53 @@ export function Brand() {
   );
 }
 
+function CodeField() {
+  return (
+    <FormRow label="Verification code" htmlFor="code">
+      <Input
+        id="code"
+        name="code"
+        autoComplete="one-time-code"
+        inputMode="numeric"
+        pattern="[0-9]{6}"
+        maxLength={6}
+        placeholder="6-digit code"
+        required
+      />
+    </FormRow>
+  );
+}
 export function Workspace({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<Parameters<typeof enter>[2]>("open");
+  const [mode, setMode] = useState<Parameters<typeof enter>[2] | "reset">("open");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [available, setAvailable] = useState(false);
+  const [sent, setSent] = useState("");
+  const [syncNew, setSyncNew] = useState(true);
+  const [notice, setNotice] = useState("");
+  const enroll = useSaveState((s) => s.enroll);
+  useEffect(() => {
+    if (hosted)
+      fetch("/api/sync", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((config) => setAvailable(config.recovery === true))
+        .catch(() => {});
+  }, []);
+  async function send(address: string) {
+    setError("");
+    setNotice("");
+    setBusy(true);
+    try {
+      await sendCode(address);
+      setSent(address);
+      setNotice("Check your inbox and spam folder for a six-digit code from Descope. Never share it.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not send a code.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const sync = useSaveState((s) => s.sync);
   const status = useSaveState((s) => s.status);
   useEffect(() => {
@@ -79,18 +121,64 @@ export function Workspace({ children }: { children: ReactNode }) {
             )}
           </div>
         )}
+        {available && enroll && (
+          <form
+            className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-3 p-4 text-sm"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!sent) return send(enroll.email);
+              setBusy(true);
+              setError("");
+              try {
+                await enroll.verify(String(new FormData(e.currentTarget).get("code")));
+                setNotice("Email verified. Password recovery is enabled.");
+                setSent("");
+              } catch (e) {
+                setError(e instanceof Error ? e.message : "Verification failed.");
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <span className="max-w-lg">
+              Verify {enroll.email} to recover synced essays if you forget your password. This lets Quill’s
+              server unlock synced work after email verification.
+            </span>
+            {sent && <CodeField />}
+            <Button disabled={busy} type="submit" variant="primary">
+              {sent ? "Confirm code" : "Verify email"}
+            </Button>
+            {sent && (
+              <Button disabled={busy} onClick={() => send(enroll.email)}>
+                Resend code
+              </Button>
+            )}
+            {error && <span role="alert">{error}</span>}
+          </form>
+        )}
+        {notice && (
+          <div role="status" className="p-2 text-center text-sm">
+            {notice}{" "}
+            <button className="underline" onClick={() => setNotice("")}>
+              Dismiss
+            </button>
+          </div>
+        )}
         {children}
       </>
     );
 
   const labels = {
+    reset: "Forgot password?",
     create: "Sign up",
     open: "Sign in",
     restore: "Restore backup",
     migrate: "Protect previous local data",
     link: "Sync an existing profile",
   };
-  const creating = mode === "create" || mode === "migrate";
+  const creating = mode === "create" || mode === "migrate" || mode === "reset";
+  const verify = available && (mode === "reset" || mode === "link" || (mode === "create" && syncNew));
+  const asking = verify && !sent;
   return (
     <main className="mx-auto grid min-h-screen max-w-5xl items-center gap-8 px-6 py-10 md:grid-cols-2 md:gap-16">
       <div>
@@ -107,6 +195,7 @@ export function Workspace({ children }: { children: ReactNode }) {
         <p className="mt-5 text-sm text-[var(--muted)]">Free and open source · Private by design</p>
       </div>
       <form
+        key={mode}
         className="glass-surface grid gap-4 rounded-2xl p-6 sm:p-8"
         onSubmit={async (event) => {
           event.preventDefault();
@@ -114,8 +203,18 @@ export function Workspace({ children }: { children: ReactNode }) {
           setBusy(true);
           setError("");
           try {
+            const email = String(data.get("name")).trim().toLowerCase();
+            if (asking) return await send(email);
+            if (verify && sent !== email) throw Error("Request a code for this address first.");
             if (creating && data.get("password") !== data.get("confirm"))
               throw Error("Passwords must match.");
+            if (mode === "reset") {
+              await resetPassword(email, String(data.get("password")), String(data.get("code")));
+              setMode("open");
+              setSent("");
+              setNotice("Password updated. Sign in with your new password to open your synced work.");
+              return;
+            }
             await enter(
               String(data.get("name")),
               String(data.get("password")),
@@ -123,7 +222,10 @@ export function Workspace({ children }: { children: ReactNode }) {
               data.get("file") as File,
               data.has("sync"),
               String(data.get("old") ?? ""),
+              verify ? String(data.get("code")) : "",
             );
+            setSent("");
+            setNotice("");
             setOpen(true);
           } catch (e) {
             setError(
@@ -139,6 +241,12 @@ export function Workspace({ children }: { children: ReactNode }) {
         }}
       >
         <h2 className="text-xl font-bold">{labels[mode]}</h2>
+        {mode === "reset" && (
+          <p className="text-sm text-[var(--muted)]">
+            Recover a verified account using your email. Resetting your password signs out other sessions.
+            Only synced work can be recovered. Older backup files still need their original password.
+          </p>
+        )}
         {mode === "link" && (
           <>
             <p>
@@ -163,24 +271,54 @@ export function Workspace({ children }: { children: ReactNode }) {
             name="name"
             id="name"
             autoComplete="username"
+            readOnly={!!sent || busy}
             inputMode="email"
             autoCapitalize="none"
             type={mode === "open" ? "text" : "email"}
             placeholder="you@example.com"
           />
         </FormRow>
-        <FormRow label="Password" htmlFor="password">
-          <Input
-            required
-            name="password"
-            id="password"
-            type="password"
-            minLength={12}
-            autoComplete={creating ? "new-password" : "current-password"}
-            placeholder="At least 12 characters"
-          />
-        </FormRow>
-        {creating && (
+        {notice && (
+          <p className="text-sm" role="status">
+            {notice}
+          </p>
+        )}
+        {sent && (
+          <>
+            <CodeField />
+            <div className="flex gap-4 text-sm">
+              <button type="button" className="underline" disabled={busy} onClick={() => send(sent)}>
+                Resend code
+              </button>
+              <button
+                type="button"
+                className="underline"
+                disabled={busy}
+                onClick={() => {
+                  setSent("");
+                  setError("");
+                  setNotice("");
+                }}
+              >
+                Change email
+              </button>
+            </div>
+          </>
+        )}
+        {!asking && (
+          <FormRow label={mode === "reset" ? "New password" : "Password"} htmlFor="password">
+            <Input
+              required
+              name="password"
+              id="password"
+              type="password"
+              minLength={12}
+              autoComplete={creating ? "new-password" : "current-password"}
+              placeholder="At least 12 characters"
+            />
+          </FormRow>
+        )}
+        {!asking && creating && (
           <FormRow label="Confirm password" htmlFor="confirm">
             <Input
               required
@@ -193,19 +331,31 @@ export function Workspace({ children }: { children: ReactNode }) {
         )}
         {hosted && mode === "create" && (
           <label>
-            <input type="checkbox" defaultChecked name="sync" /> Sync across devices
+            <input
+              type="checkbox"
+              disabled={busy}
+              checked={syncNew}
+              onChange={(e) => {
+                setSyncNew(e.target.checked);
+                setSent("");
+                setNotice("");
+                setError("");
+              }}
+              name="sync"
+            />{" "}
+            Sync across devices
           </label>
         )}
         <p className="text-sm text-[var(--muted)]">
           {mode === "open"
-            ? "Older profiles can use their original name on this device. "
-            : hosted && (mode === "create" || mode === "link")
-              ? "Email is your sign-in ID. No verification email is sent. "
-              : "Saved only in this browser. "}
-          {hosted && mode === "open"
-            ? "Sign in with the same email and password to access synced work. "
-            : ""}
-          Keep your password safe. Your drafts are encrypted and passwords can’t be reset.
+            ? "Sign in with your email or use an older profile name on the original device."
+            : mode === "reset"
+              ? ""
+              : verify
+                ? "Quill will send a code via Descope. Verification lets Quill’s server unlock synced work during password recovery."
+                : hosted && (mode === "link" || (mode === "create" && syncNew))
+                  ? "Email recovery isn’t available right now. Keep your password and backups safe."
+                  : "Saved only in this browser. Local profiles can’t use email recovery."}
         </p>
         {error && (
           <p role="alert" className="text-[var(--color-danger-text)]">
@@ -213,10 +363,22 @@ export function Workspace({ children }: { children: ReactNode }) {
           </p>
         )}
         <Button variant="primary" type="submit" disabled={busy}>
-          {busy ? "Please wait…" : labels[mode]}
+          {busy
+            ? "Please wait…"
+            : asking
+              ? "Send verification code"
+              : mode === "reset"
+                ? "Reset password"
+                : labels[mode]}
         </Button>
         {(mode === "open"
-          ? ["create", "restore", ...(hosted ? ["link"] : []), ...(hasLegacy() ? ["migrate"] : [])]
+          ? [
+              ...(available ? ["reset"] : []),
+              "create",
+              "restore",
+              ...(hosted ? ["link"] : []),
+              ...(hasLegacy() ? ["migrate"] : []),
+            ]
           : ["open"]
         ).map((key) => (
           <Button
@@ -224,6 +386,9 @@ export function Workspace({ children }: { children: ReactNode }) {
             variant={key === "create" || key === "open" ? "glass" : "ghost"}
             disabled={busy}
             onClick={() => {
+              setSent("");
+              setNotice("");
+              setSyncNew(true);
               setMode(key as typeof mode);
               setError("");
             }}

@@ -9,9 +9,11 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test:e2e": "playwright test",
-    "test:e2e:headed": "playwright test --headed"
+    "test:e2e:headed": "playwright test --headed",
+    "test:recovery": "node --experimental-test-module-mocks scripts/recovery.mjs"
   },
   "dependencies": {
+    "@descope/node-sdk": "^3.4.0",
     "@neondatabase/serverless": "^1.2.2",
     "@tailwindcss/vite": "^4.3.2",
     "clsx": "^2.1.1",
@@ -29,6 +31,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.61.1",
     "@types/node": "^24.13.2",
     "@types/react": "^19.2.17",

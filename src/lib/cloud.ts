@@ -1,7 +1,7 @@
 export const hosted = location.hostname.endsWith(".vercel.app") || import.meta.env.VITE_SYNC === "true";
 export type Envelope = { format: string; salt: string; iv: string; data: string };
 export type Cache = Envelope & { cloud?: { version: string; dirty: boolean } };
-export type Session = { token: string; version: string; record: Envelope };
+export type Session = { verified?: boolean; token: string; version: string; record: Envelope };
 export class SyncError extends Error {
   constructor(publicCode: number, message: string) {
     super(message);
@@ -15,22 +15,28 @@ async function request<T>(secret: string, body: object): Promise<T> {
     credentials: "omit",
     cache: "no-store",
     signal: AbortSignal.timeout("action" in body && body.action === "signout" ? 2500 : 15000),
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + secret },
+    headers: { "Content-Type": "application/json", ...(secret ? { Authorization: "Bearer " + secret } : {}) },
     body: JSON.stringify(body),
   }).catch(() => null);
   const code = response?.status ?? 0;
   if (!response?.ok)
     throw new SyncError(
       code,
-      code === 409
-        ? "This email is already registered. Try signing in."
-        : code === 401
-          ? "Check your email address and password."
-          : code === 429
-            ? "Too many attempts. Try again in 10 minutes."
-            : code === 413 || code === 400
-              ? "Account data exceeds the sync limit or is invalid."
-              : "Sync unavailable. Check your connection and try again.",
+      code === 403
+        ? "That verification code is invalid or expired. Request a new code and try again."
+        : code === 422
+          ? "Email recovery isn’t enabled for this address. Older accounts need to sign in and verify first."
+          : code === 409 && "action" in body && body.action !== "signup"
+            ? "Your drafts changed on another device. Request a fresh code and try again."
+            : code === 409
+              ? "This email is already registered. Try signing in."
+              : code === 401
+                ? "Check your email address and password."
+                : code === 429
+                  ? "Too many attempts. Try again in 10 minutes."
+                  : code === 413 || code === 400
+                    ? "Account data exceeds the sync limit or is invalid."
+                    : "Sync unavailable. Check your connection and try again.",
     );
   return response.json();
 }
@@ -38,9 +44,12 @@ const hex = (data: ArrayBuffer) =>
   Array.from(new Uint8Array(data), (n) => n.toString(16).padStart(2, "0")).join("");
 export const accountId = async (email: string) =>
   hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email)));
-export async function authenticate(email: string, password: string, record?: Envelope) {
+export async function sendCode(email: string) {
+  return request("", { action: "send", email });
+}
+async function loginProof(email: string, password: string) {
   const enc = new TextEncoder();
-  const account = await accountId(email);
+
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
   const proof = hex(
     await crypto.subtle.deriveBits(
@@ -49,7 +58,26 @@ export async function authenticate(email: string, password: string, record?: Env
       256,
     ),
   );
-  return request<Session>(proof, { action: record ? "signup" : "signin", account, record });
+  return proof;
+}
+export async function authenticate(
+  email: string,
+  password: string,
+  record?: Envelope,
+  verification?: { email: string; code: string; key: string },
+) {
+  return request<Session>(await loginProof(email, password), {
+    action: record ? "signup" : "signin",
+    account: await accountId(email),
+    record,
+    verification,
+  });
+}
+export async function resetAccount(email: string, password: string, salt: string, key: string, code: string) {
+  return request(await loginProof(email, password), { action: "reset", email, salt, key, code });
+}
+export async function enableRecovery(token: string, email: string, key: string, code: string) {
+  return request(token, { action: "enable", email, key, code });
 }
 export type SyncStatus = "Synced" | "Syncing…" | "Offline" | "Sign in again" | "Newer version" | "Sync limit";
 export function connect(id: string, session: Session, notify: (s: SyncStatus) => void) {

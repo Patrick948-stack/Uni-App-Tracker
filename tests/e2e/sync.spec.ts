@@ -17,6 +17,7 @@ test("encrypted handoff between independent browsers and stale edit recovery", a
       const req = route.request();
       const path = new URL(req.url()).pathname;
       if (path !== "/api/sync") return route.fulfill({ response: await tab.request.get(baseURL + path) });
+      if (req.method() === "GET") return route.fulfill({ json: { sync: true, recovery: false } });
       if (offline) return route.abort();
       requests.push(req.postData()!);
       const body = req.postDataJSON(),
