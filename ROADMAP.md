@@ -32,7 +32,8 @@ Encrypt work on the device, offer optional sync and preserve existing saved data
 - [ ] Test physical iOS and Android devices and complete an independent security review.
 - [x] Test email verification, legacy enrollment, session revocation and password reset preserving essays and revisions with a simulated inbox and disposable PostgreSQL.
 - [x] Provide an independent encrypted recovery file and code for local and synced profiles.
-- [ ] Activate Descope Free and verify delivery and password reset with a live test mailbox.
+- [x] Activate Descope Free and confirm a live email arrives in the test inbox.
+- [ ] Complete the live verification and password reset round trip.
 - [ ] Evaluate reviewer permissions and calendar subscriptions within free hosting limits.
 - [ ] Evaluate native mobile support after testing the responsive workflows.
 

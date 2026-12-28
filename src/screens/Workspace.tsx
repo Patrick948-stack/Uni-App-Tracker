@@ -54,7 +54,9 @@ export function Workspace({ children }: { children: ReactNode }) {
     try {
       await sendCode(address);
       setSent(address);
-      setNotice("Check your inbox and spam folder for a six-digit code from Descope. Never share it.");
+      setNotice(
+        "Look for “Passwordless login!” in your inbox or spam folder. Enter the six-digit code here within 3 minutes. Never share it.",
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not send a code.");
     } finally {
