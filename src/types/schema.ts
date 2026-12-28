@@ -1,3 +1,4 @@
+import { cleanEssay } from "@/lib/richText";
 import { z } from "zod";
 
 /**
@@ -87,7 +88,7 @@ const essaySchema = z.object({
   prompt: z.string(),
   wordLimit: z.number(),
   status: z.enum(["Not started", "Draft", "Revised", "Final"]),
-  bodyHtml: z.string(),
+  bodyHtml: z.string().transform(cleanEssay),
   lastEdited: z.string(),
 });
 
@@ -97,13 +98,13 @@ const essaySnapshotSchema = z.object({
   id: z.string(),
   essayId: z.string(),
   title: z.string(),
-  bodyHtml: z.string(),
+  bodyHtml: z.string().transform(cleanEssay),
   createdAt: z.string(),
 });
 const dailySnapshotSchema = z.object({ id: z.string(), title: z.string(), createdAt: z.string() });
 
 const appMetaSchema = z.object({
-  version: z.number(),
+  version: z.literal(2),
   createdAt: z.string(),
   theme: z.enum(["light", "dark"]),
   focusSchoolId: z.string().nullable(),
@@ -111,14 +112,18 @@ const appMetaSchema = z.object({
 });
 
 export const appStateSchema = z.object({
-  meta: appMetaSchema.partial().optional(),
-  universities: z.array(universitySchema).optional(),
-  tasks: z.array(taskSchema).optional(),
-  essays: z.array(essaySchema).optional(),
-  storyVault: z.array(storySnippetSchema).optional(),
-  reusableBlocks: z.array(reusableBlockSchema).optional(),
-  snapshots: z.array(essaySnapshotSchema).optional(),
-  dailySnapshots: z.array(dailySnapshotSchema).optional(),
-});
+  meta: appMetaSchema,
+  universities: z.array(universitySchema),
+  tasks: z.array(taskSchema),
+  essays: z.array(essaySchema),
+  storyVault: z.array(storySnippetSchema),
+  reusableBlocks: z.array(reusableBlockSchema),
+  snapshots: z.array(essaySnapshotSchema),
+  dailySnapshots: z.array(dailySnapshotSchema),
+}).refine(data => [
+  data.universities, data.tasks, data.essays, data.storyVault,
+  data.reusableBlocks, data.snapshots, data.dailySnapshots,
+].every(rows => rows.every(row => row.id.trim()) &&
+  new Set(rows.map(row => row.id)).size === rows.length));
 
 export type ImportedAppState = z.infer<typeof appStateSchema>;

@@ -1,3 +1,4 @@
+import { appStateSchema } from "@/types/schema";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/store/useToastStore";
 
@@ -36,7 +37,15 @@ export function importJSONFile(file: File | undefined | null) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const parsed = JSON.parse(String(reader.result ?? "{}"));
+      const parsed = appStateSchema.parse(JSON.parse(String(reader.result)));
+      const { universities, tasks, essays } = parsed;
+      if (!window.confirm(
+        `Replace all local data with this backup?
+
+${universities.length} schools · ${tasks.length} tasks · ${essays.length} essays
+
+Export first if you want to keep the current data.`
+      )) return;
       const ok = useAppStore.getState().importState(parsed);
       if (!ok) throw new Error("Invalid shape");
       toast("Import complete.", "success");
@@ -44,5 +53,6 @@ export function importJSONFile(file: File | undefined | null) {
       toast("Import failed. Make sure it's a valid backup JSON.", "error");
     }
   };
+  reader.onerror = () => toast("Could not read the backup file.", "error");
   reader.readAsText(file);
 }

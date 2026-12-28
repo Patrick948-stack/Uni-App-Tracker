@@ -1,3 +1,4 @@
+import { cleanEssay } from "@/lib/richText";
 import { Bold, Check, Heading2, Italic, List, ListOrdered, Loader2, Trash2, Underline } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
@@ -43,7 +44,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
   useEffect(() => {
     setPrompt(essay?.prompt ?? "");
     setWordLimit(essay?.wordLimit ? String(essay.wordLimit) : "");
-    if (editorRef.current) editorRef.current.innerHTML = essay?.bodyHtml ?? "";
+    if (editorRef.current) editorRef.current.innerHTML = cleanEssay(essay?.bodyHtml ?? "");
     updateCounts();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [essay?.id]);
@@ -107,7 +108,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
 
   function restoreSnapshot(bodyHtml: string) {
     if (!essay) return;
-    if (editorRef.current) editorRef.current.innerHTML = bodyHtml;
+    if (editorRef.current) editorRef.current.innerHTML = cleanEssay(bodyHtml);
     updateCounts();
     updateEssay(essay.id, { bodyHtml, lastEdited: new Date().toISOString() });
     toast("Snapshot restored.", "success");
@@ -117,12 +118,6 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
     editorRef.current?.focus();
     document.execCommand(cmd, false, value);
     updateCounts();
-  }
-
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  function scheduleAutosave() {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => save(false), 500);
   }
 
   const limit = parseInt(wordLimit || "0", 10) || 0;
@@ -170,7 +165,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
           value={prompt}
           onChange={(e) => {
             setPrompt(e.target.value);
-            scheduleAutosave();
+            if (essay) updateEssay(essay.id, { prompt: e.target.value });
           }}
         />
 
@@ -179,12 +174,19 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
           id="richEditor"
           className="min-h-[280px] overflow-auto rounded-2xl border border-[color-mix(in_srgb,var(--glass-border)_70%,transparent)] bg-[color-mix(in_srgb,var(--field-bg)_80%,transparent)] p-3.5 outline-none focus:border-[color-mix(in_srgb,var(--field-focus)_65%,white)] focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--field-focus)_35%,transparent)] [&_h2]:font-bold [&_h2]:text-lg [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5"
           contentEditable={!!essay}
+          onDrop={(event) => event.preventDefault()}
+          onPaste={(event) => {
+            event.preventDefault();
+            const html = event.clipboardData.getData("text/html");
+            if (html) document.execCommand("insertHTML", false, cleanEssay(html));
+            else document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+          }}
           role="textbox"
           aria-multiline="true"
           aria-label="Essay editor"
           onInput={() => {
             updateCounts();
-            scheduleAutosave();
+            save(false);
           }}
         />
 
@@ -202,7 +204,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
               value={wordLimit}
               onChange={(e) => {
                 setWordLimit(e.target.value);
-                scheduleAutosave();
+                if (essay) updateEssay(essay.id, { wordLimit: Number(e.target.value) });
               }}
             />
             {limitDiff !== null && (

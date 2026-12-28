@@ -4,7 +4,7 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 
 ## Protect existing work
 - [x] Inspect storage, routes, test setup and the README backlog.
-- [ ] Reject incomplete or ambiguous backups. Preview replacement counts, allow cancellation and test restore after reload.
+- [x] Reject incomplete or ambiguous backups. Preview replacement counts, allow cancellation and test restore after reload.
 - [ ] Sanitize rich text on import and paste. Verify formatting survives.
 - [ ] Add storage quota warnings and real recoverable daily backups with retention controls.
 
@@ -39,3 +39,9 @@ Score the local application planner, not an admissions portal. Each of 25 checks
 - Engineering (8) — production build and lint clean, complete Chromium suite green.
 
 Compare planning workflows against [Common App requirements](https://recsupport.commonapp.org/recommendersupport/s/article/Where-can-I-find-the-Requirements-Grid) and [BigFuture cost planning](https://bigfuture.collegeboard.org/pay-for-college/get-started/college-costs-and-college-lists). Their strengths include published school requirements and cost research. Our opportunity is organizing personal work across platforms, tracking individual offers and exporting it privately. Manual data entry remains a disadvantage.
+
+## Public release gates
+- [ ] Original name, scalable logo and consistent responsive layout.
+- [ ] MIT source and a zero-cost static hosting workflow.
+- [ ] Separate encrypted local workspaces, explicit lock, idle lock and encrypted backup transfer.
+- [ ] Verify independent concurrent users, incorrect passphrases, recovery and return to saved essays. Block release on failed isolation.
