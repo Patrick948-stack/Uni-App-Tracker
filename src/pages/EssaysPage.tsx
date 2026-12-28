@@ -20,8 +20,10 @@ export function EssaysPage() {
   const addReusableBlock = useAppStore((s) => s.addReusableBlock);
   const removeReusableBlock = useAppStore((s) => s.removeReusableBlock);
 
-  const query = useSearchStore((s) => s.query).trim().toLowerCase();
-  const [recent] = useState(() => [...essays].sort((a,b) => b.lastEdited.localeCompare(a.lastEdited))[0]);
+  const query = useSearchStore((s) => s.query)
+    .trim()
+    .toLowerCase();
+  const [recent] = useState(() => [...essays].sort((a, b) => b.lastEdited.localeCompare(a.lastEdited))[0]);
   const [schoolId, setSchoolId] = useState(recent?.universityId ?? "");
   const [activeEssayId, setActiveEssayId] = useState<string | null>(recent?.id ?? null);
   const [addOpen, setAddOpen] = useState(false);
@@ -60,7 +62,11 @@ export function EssaysPage() {
                   </option>
                 ))}
               </Select>
-              <Button size="sm" onClick={() => (schoolId ? setAddOpen(true) : undefined)} disabled={!schoolId}>
+              <Button
+                size="sm"
+                onClick={() => (schoolId ? setAddOpen(true) : undefined)}
+                disabled={!schoolId}
+              >
                 + Add
               </Button>
             </div>
@@ -84,7 +90,8 @@ export function EssaysPage() {
                     <div className="min-w-0">
                       <div className="font-black tracking-tight">{e.title}</div>
                       <div className="text-[0.85rem] text-[var(--tiny)]">
-                        {e.status || "Not started"} • {e.lastEdited ? `Edited: ${formatDate(e.lastEdited)}` : "Never edited"}
+                        {e.status || "Not started"} •{" "}
+                        {e.lastEdited ? `Edited: ${formatDate(e.lastEdited)}` : "Never edited"}
                       </div>
                     </div>
                     <span className="shrink-0 rounded-xl border border-[var(--glass-border)] px-2.5 py-1.5 text-[0.85rem] font-semibold">
@@ -102,7 +109,11 @@ export function EssaysPage() {
             <h2 className="text-[1.05rem] font-bold">Editor</h2>
           </header>
           <div className="mt-3">
-            {activeEssay ? <EssayEditor key={activeEssay.id} essay={activeEssay} onDelete={() => setActiveEssayId(null)} /> : <p>Open an essay or add one to start writing.</p>}
+            {activeEssay ? (
+              <EssayEditor key={activeEssay.id} essay={activeEssay} onDelete={() => setActiveEssayId(null)} />
+            ) : (
+              <p>Open an essay or add one to start writing.</p>
+            )}
           </div>
         </GlassCard>
       </div>
@@ -137,7 +148,12 @@ export function EssaysPage() {
         </GlassCard>
       </div>
 
-      <AddEssayModal onCreated={setActiveEssayId} open={addOpen} onClose={() => setAddOpen(false)} universityId={schoolId} />
+      <AddEssayModal
+        onCreated={setActiveEssayId}
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        universityId={schoolId}
+      />
     </div>
   );
 }

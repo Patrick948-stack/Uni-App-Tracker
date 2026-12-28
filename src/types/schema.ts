@@ -47,10 +47,17 @@ const universitySchema = z.object({
   interviewDone: z.boolean().optional(),
   interviewNotes: z.string().optional(),
   decision: z.string().optional(),
-  letters: z.array(z.object({
-    id: z.string(), name:z.string(), due:z.string(), follow:z.string(),
-    status:z.enum(["Requested","Agreed","Submitted","Declined"]),
-  })).optional(),
+  letters: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        due: z.string(),
+        follow: z.string(),
+        status: z.enum(["Requested", "Agreed", "Submitted", "Declined"]),
+      }),
+    )
+    .optional(),
   notes: z.object({
     admissions: z.string(),
     academics: z.string(),
@@ -111,12 +118,24 @@ const essaySnapshotSchema = z.object({
   bodyHtml: z.string().transform(cleanEssay),
   createdAt: z.string(),
 });
-const dailySnapshotSchema = z.object({ contents:z.string().optional(), id: z.string(), title: z.string(), createdAt: z.string() });
+const dailySnapshotSchema = z.object({
+  contents: z.string().optional(),
+  id: z.string(),
+  title: z.string(),
+  createdAt: z.string(),
+});
 
 const appMetaSchema = z.object({
-  progress: z.array(z.object({
-    date:z.iso.date(), done:z.number().int().nonnegative(), total:z.number().int().nonnegative(),
-  })).max(14).optional(),
+  progress: z
+    .array(
+      z.object({
+        date: z.iso.date(),
+        done: z.number().int().nonnegative(),
+        total: z.number().int().nonnegative(),
+      }),
+    )
+    .max(14)
+    .optional(),
   version: z.literal(2),
   createdAt: z.string(),
   theme: z.enum(["light", "dark"]),
@@ -124,19 +143,29 @@ const appMetaSchema = z.object({
   autoSnapshot: z.boolean(),
 });
 
-export const appStateSchema = z.object({
-  meta: appMetaSchema,
-  universities: z.array(universitySchema),
-  tasks: z.array(taskSchema),
-  essays: z.array(essaySchema),
-  storyVault: z.array(storySnippetSchema),
-  reusableBlocks: z.array(reusableBlockSchema),
-  snapshots: z.array(essaySnapshotSchema),
-  dailySnapshots: z.array(dailySnapshotSchema),
-}).refine(data => [
-  data.universities, data.tasks, data.essays, data.storyVault,
-  data.reusableBlocks, data.snapshots, data.dailySnapshots,
-].every(rows => rows.every(row => row.id.trim()) &&
-  new Set(rows.map(row => row.id)).size === rows.length));
+export const appStateSchema = z
+  .object({
+    meta: appMetaSchema,
+    universities: z.array(universitySchema),
+    tasks: z.array(taskSchema),
+    essays: z.array(essaySchema),
+    storyVault: z.array(storySnippetSchema),
+    reusableBlocks: z.array(reusableBlockSchema),
+    snapshots: z.array(essaySnapshotSchema),
+    dailySnapshots: z.array(dailySnapshotSchema),
+  })
+  .refine((data) =>
+    [
+      data.universities,
+      data.tasks,
+      data.essays,
+      data.storyVault,
+      data.reusableBlocks,
+      data.snapshots,
+      data.dailySnapshots,
+    ].every(
+      (rows) => rows.every((row) => row.id.trim()) && new Set(rows.map((row) => row.id)).size === rows.length,
+    ),
+  );
 
 export type ImportedAppState = z.infer<typeof appStateSchema>;

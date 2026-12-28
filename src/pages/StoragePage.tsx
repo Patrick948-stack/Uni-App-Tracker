@@ -9,7 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 
 export function StoragePage() {
   const autoSnapshot = useAppStore((s) => s.meta.autoSnapshot);
-  const copies = useAppStore(s => s.dailySnapshots).filter(d => d.contents);
+  const copies = useAppStore((s) => s.dailySnapshots).filter((d) => d.contents);
   const resetAll = useAppStore((s) => s.resetAll);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -18,13 +18,18 @@ export function StoragePage() {
     <div className="grid gap-3.5">
       <div className="grid gap-1.5">
         <h1 className="text-[1.25rem] font-bold tracking-tight">Backup & Storage</h1>
-        <p className="text-[var(--muted)]">Restore encrypted backups from the lock screen under a new workspace name.</p>
+        <p className="text-[var(--muted)]">
+          Restore encrypted backups from the lock screen under a new workspace name.
+        </p>
       </div>
 
       <div className="grid gap-3.5 @xl:grid-cols-2">
         <GlassCard>
           <h2 className="text-[1.05rem] font-bold">Backup</h2>
-          <p className="mt-1 text-[var(--muted)]">Downloads include all drafts. Keep the passphrase separately. Only use legacy import for older, unencrypted JSON files.</p>
+          <p className="mt-1 text-[var(--muted)]">
+            Downloads include all drafts. Keep the passphrase separately. Only use legacy import for older,
+            unencrypted JSON files.
+          </p>
           <div className="mt-3 flex flex-wrap gap-2.5">
             <Button variant="primary" onClick={exportJSON}>
               Download encrypted backup
@@ -45,9 +50,11 @@ export function StoragePage() {
 
         <GlassCard>
           <h2 className="text-[1.05rem] font-bold">Reset</h2>
-          <p className="mt-1 text-[var(--muted)]">Clears this workspace and its recovery copies. Other workspaces are unaffected.</p>
+          <p className="mt-1 text-[var(--muted)]">
+            Clears this workspace and its recovery copies. Other workspaces are unaffected.
+          </p>
           <Button variant="danger" className="mt-3" onClick={() => setConfirmOpen(true)}>
-            Reset all data
+            Reset this workspace
           </Button>
         </GlassCard>
       </div>
@@ -67,28 +74,51 @@ export function StoragePage() {
           />
         </div>
         <p className="mt-2.5 text-[0.85rem] text-[var(--tiny)]">
-          Save a copy when enabled and on the first unlock each day (UTC). The last three copies stay inside this workspace, including older drafts you may have deleted. Download a separate encrypted backup before clearing browser data.
+          Save a copy when enabled and on the first unlock each day (UTC). The last three copies stay inside
+          this workspace, including older drafts you may have deleted. Download a separate encrypted backup
+          before clearing browser data.
         </p>
-        {copies.map(copy => <div key={copy.id} className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <time>{new Date(copy.createdAt).toLocaleString()}</time>
-          <Button size="sm" onClick={() => {
-            if (!confirm("Replace current work with this copy? Download a backup first to preserve recent edits.")) return;
-            try {
-              const data = JSON.parse(copy.contents!);
-              if (!useAppStore.getState().importState({...data,dailySnapshots:copies})) throw Error();
-              toast("Recovery copy restored.", "success");
-            } catch { toast("Invalid recovery copy.", "error"); }
-          }}>Restore copy</Button>
-        </div>)}
-        {copies.length > 0 && <Button className="mt-3" onClick={() => {
-          if (confirm("Delete all local recovery copies?")) useAppStore.setState({dailySnapshots:[]});
-        }}>Clear recovery copies</Button>}
+        {copies.map((copy) => (
+          <div key={copy.id} className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <time>{new Date(copy.createdAt).toLocaleString()}</time>
+            <Button
+              size="sm"
+              onClick={() => {
+                if (
+                  !confirm(
+                    "Replace current work with this copy? Download a backup first to preserve recent edits.",
+                  )
+                )
+                  return;
+                try {
+                  const data = JSON.parse(copy.contents!);
+                  if (!useAppStore.getState().importState({ ...data, dailySnapshots: copies })) throw Error();
+                  toast("Recovery copy restored.", "success");
+                } catch {
+                  toast("Invalid recovery copy.", "error");
+                }
+              }}
+            >
+              Restore copy
+            </Button>
+          </div>
+        ))}
+        {copies.length > 0 && (
+          <Button
+            className="mt-3"
+            onClick={() => {
+              if (confirm("Delete all local recovery copies?")) useAppStore.setState({ dailySnapshots: [] });
+            }}
+          >
+            Clear recovery copies
+          </Button>
+        )}
       </GlassCard>
 
       <Modal
         open={confirmOpen}
         onClose={() => setConfirmOpen(false)}
-        title="Reset all data?"
+        title="Reset this workspace?"
         footer={
           <>
             <Button onClick={() => setConfirmOpen(false)}>Cancel</Button>

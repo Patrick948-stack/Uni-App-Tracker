@@ -11,8 +11,6 @@ import { Modal } from "@/components/ui/Modal";
 import { Input, Textarea } from "@/components/ui/Field";
 import type { Essay } from "@/types";
 
-
-
 const TOOLBAR: { icon: typeof Bold; cmd: string; value?: string; label: string }[] = [
   { icon: Bold, cmd: "bold", label: "Bold" },
   { icon: Italic, cmd: "italic", label: "Italic" },
@@ -38,7 +36,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
   const [wordLimit, setWordLimit] = useState(essay?.wordLimit ? String(essay.wordLimit) : "");
   const [wordCount, setWordCount] = useState(0);
   const [charCount, setCharCount] = useState(0);
-  const saveState = useSaveState(s => s.status);
+  const saveState = useSaveState((s) => s.status);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   // Load the essay's saved content whenever the selected essay changes.
@@ -71,8 +69,6 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
     if (text.trim().length === 0) status = "Not started";
     else if (status === "Not started") status = "Draft";
 
-
-
     updateEssay(essay.id, {
       prompt,
       wordLimit: parseInt(wordLimit || "0", 10) || 0,
@@ -80,7 +76,6 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
       lastEdited: new Date().toISOString(),
       status,
     });
-
   }
 
   function snapshot() {
@@ -116,7 +111,10 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
   const limitDiff = limit ? limit - wordCount : null;
 
   const essaySnapshots = essay
-    ? snapshots.filter((s) => s.essayId === essay.id).slice().reverse()
+    ? snapshots
+        .filter((s) => s.essayId === essay.id)
+        .slice()
+        .reverse()
     : [];
 
   return (
@@ -128,7 +126,12 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
           <span>{charCount} chars</span>
         </div>
         {essay && (
-          <Button size="icon" variant="ghost" aria-label="Delete essay" onClick={() => setConfirmDeleteOpen(true)}>
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Delete essay"
+            onClick={() => setConfirmDeleteOpen(true)}
+          >
             <Trash2 size={16} />
           </Button>
         )}
@@ -208,15 +211,25 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-[var(--muted)]">{saveState}</span>
-            <Button size="sm" onClick={snapshot}>Save snapshot</Button>
-            <Button size="sm" onClick={() => window.print()}>Print / PDF</Button>
-            <Button size="sm" variant="primary" onClick={() => save()}>Save</Button>
+            <Button size="sm" onClick={snapshot}>
+              Save snapshot
+            </Button>
+            <Button size="sm" onClick={() => window.print()}>
+              Print / PDF
+            </Button>
+            <Button size="sm" variant="primary" onClick={() => save()}>
+              Save
+            </Button>
           </div>
         </div>
-        {essay && createPortal(<article id="print-essay">
-          <h1>{essay.title}</h1>
-          <div dangerouslySetInnerHTML={{__html:cleanEssay(essay.bodyHtml)}} />
-        </article>, document.body)}
+        {essay &&
+          createPortal(
+            <article id="print-essay">
+              <h1>{essay.title}</h1>
+              <div dangerouslySetInnerHTML={{ __html: cleanEssay(essay.bodyHtml) }} />
+            </article>,
+            document.body,
+          )}
 
         {essay && essaySnapshots.length > 0 && (
           <div className="grid gap-2">

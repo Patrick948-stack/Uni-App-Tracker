@@ -5,8 +5,12 @@ import { toast } from "@/store/useToastStore";
 
 export async function exportJSON() {
   let payload: string;
-  try { payload = await backupContents(); }
-  catch { toast("Wait for changes to save before exporting.", "error"); return; }
+  try {
+    payload = await backupContents();
+  } catch {
+    toast("Could not encrypt this backup. Please try again.", "error");
+    return;
+  }
   const blob = new Blob([payload], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -26,13 +30,16 @@ export function importJSONFile(file: File | undefined | null) {
     try {
       const parsed = appStateSchema.parse(JSON.parse(String(reader.result)));
       const { universities, tasks, essays } = parsed;
-      if (!window.confirm(
-        `Replace all local data with this backup?
+      if (
+        !window.confirm(
+          `Replace all local data with this backup?
 
 ${universities.length} schools · ${tasks.length} tasks · ${essays.length} essays
 
-Export first if you want to keep the current data.`
-      )) return;
+Export first if you want to keep the current data.`,
+        )
+      )
+        return;
       const ok = useAppStore.getState().importState(parsed);
       if (!ok) throw new Error("Invalid shape");
       toast("Import complete.", "success");

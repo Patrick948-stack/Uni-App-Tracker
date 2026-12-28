@@ -58,7 +58,13 @@ export interface University {
   interviewDone?: boolean;
   interviewNotes?: string;
   decision?: string;
-  letters?: {id:string; name:string; due:string; follow:string; status:"Requested"|"Agreed"|"Submitted"|"Declined"}[];
+  letters?: {
+    id: string;
+    name: string;
+    due: string;
+    follow: string;
+    status: "Requested" | "Agreed" | "Submitted" | "Declined";
+  }[];
   notes: {
     admissions: string;
     academics: string;
@@ -128,7 +134,7 @@ export interface DailySnapshot {
 }
 
 export interface AppMeta {
-  progress?: {date:string; done:number; total:number}[];
+  progress?: { date: string; done: number; total: number }[];
   version: number;
   createdAt: string;
   theme: "light" | "dark";

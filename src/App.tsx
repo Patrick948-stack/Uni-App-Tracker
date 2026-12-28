@@ -33,11 +33,12 @@ function App() {
   useGlobalShortcuts();
   const hasData = useAppStore((s) => s.hasData());
   const maybeDailySnapshot = useAppStore((s) => s.maybeDailySnapshot);
-  useEffect(() => { maybeDailySnapshot(); }, [maybeDailySnapshot]);
+  useEffect(() => {
+    maybeDailySnapshot();
+  }, [maybeDailySnapshot]);
 
   return (
     <>
-
       <Toaster />
       <Suspense fallback={null}>
         <CommandPalette />
@@ -49,7 +50,12 @@ function App() {
             <OnboardingScreen />
           </motion.div>
         ) : (
-          <motion.div key="app" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+          <motion.div
+            key="app"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.2 }}
+          >
             <Routes>
               <Route element={<AppShell />}>
                 <Route index element={<Navigate to="/dashboard" replace />} />

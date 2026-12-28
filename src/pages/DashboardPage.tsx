@@ -22,7 +22,9 @@ export function DashboardPage() {
   const focusSchoolId = useAppStore((s) => s.meta.focusSchoolId);
   const setFocusSchool = useAppStore((s) => s.setFocusSchool);
   const toggleTaskDone = useAppStore((s) => s.toggleTaskDone);
-  const query = useSearchStore((s) => s.query).trim().toLowerCase();
+  const query = useSearchStore((s) => s.query)
+    .trim()
+    .toLowerCase();
   const setAddUniversityOpen = useUIStore((s) => s.setAddUniversityOpen);
   const setSelectedUniversityId = useUIStore((s) => s.setSelectedUniversityId);
   const navigate = useNavigate();
@@ -64,9 +66,15 @@ export function DashboardPage() {
   return (
     <div className="grid gap-3.5">
       <div className="flex items-center justify-between gap-3 py-2">
-        <div><p className="text-sm text-[var(--muted)]">{new Date().toLocaleDateString("en-US",{weekday:"long", month:"long",day:"numeric"})}</p>
-        <h1 className="text-2xl font-bold tracking-tight">Application overview</h1></div>
-        <Button variant="primary" className="shrink-0" onClick={() => navigate("/planner")}>Open planner</Button>
+        <div>
+          <p className="text-sm text-[var(--muted)]">
+            {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight">Application overview</h1>
+        </div>
+        <Button variant="primary" className="shrink-0" onClick={() => navigate("/planner")}>
+          Open planner
+        </Button>
       </div>
       <div className="grid gap-3.5 @xl:grid-cols-2">
         <GlassCard>
@@ -107,7 +115,16 @@ export function DashboardPage() {
                         {u.round || "—"} • {formatDate(u.deadline)}
                       </div>
                     </div>
-                    <div className={cn("rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap",d<0?"bg-red-500/10 text-[var(--color-danger-text)]":"bg-blue-500/10 text-[var(--color-accent-text)]")}>{formatDaysUntil(d)}</div>
+                    <div
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap",
+                        d < 0
+                          ? "bg-red-500/10 text-[var(--color-danger-text)]"
+                          : "bg-blue-500/10 text-[var(--color-accent-text)]",
+                      )}
+                    >
+                      {formatDaysUntil(d)}
+                    </div>
                   </div>
                 </button>
               </li>
@@ -138,10 +155,21 @@ export function DashboardPage() {
                 <li key={t.id}>
                   <div className="flex w-full items-start justify-between gap-3 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-2)] p-3">
                     <div>
-                      {clickable ? <button type="button" className="text-left font-bold tracking-tight hover:underline" onClick={() => openSchool(t.universityId)}>{t.title}</button> :
-                         <p className="font-bold tracking-tight">{t.title}</p>}
+                      {clickable ? (
+                        <button
+                          type="button"
+                          className="text-left font-bold tracking-tight hover:underline"
+                          onClick={() => openSchool(t.universityId)}
+                        >
+                          {t.title}
+                        </button>
+                      ) : (
+                        <p className="font-bold tracking-tight">{t.title}</p>
+                      )}
                       <div className="text-[0.85rem] text-[var(--tiny)]">
-                        {t.universityId && getUniName(t.universityId) ? `${getUniName(t.universityId)} • ` : ""}
+                        {t.universityId && getUniName(t.universityId)
+                          ? `${getUniName(t.universityId)} • `
+                          : ""}
                         {t.dueDate ? formatDate(t.dueDate) : "No due date"} • {t.priority || "normal"}
                       </div>
                     </div>
@@ -210,7 +238,11 @@ export function DashboardPage() {
         </GlassCard>
       </div>
 
-      {tasks.length > 0 && <GlassCard><ProgressHistory /></GlassCard>}
+      {tasks.length > 0 && (
+        <GlassCard>
+          <ProgressHistory />
+        </GlassCard>
+      )}
       <GlassCard>
         <header>
           <h2 className="text-[1.05rem] font-bold">Focus mode</h2>

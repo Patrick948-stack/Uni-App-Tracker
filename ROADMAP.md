@@ -45,3 +45,8 @@ Compare planning workflows against [Common App requirements](https://recsupport.
 - [ ] MIT source and a zero-cost static hosting workflow.
 - [x] Separate encrypted local workspaces, explicit lock, idle lock and encrypted backup transfer.
 - [x] Verify independent concurrent users, incorrect passphrases, recovery and return to saved essays. Block release on failed isolation.
+
+## Graduate applications
+- [ ] Separate degrees, programs and entry terms at the same institution across search, tasks, essays and exports.
+- [ ] Add faculty outreach, funding deadlines, stipend terms, graduate research guidance, writing starters and a customizable checklist.
+- [ ] Verify multiple programs survive locking, reopening and encrypted transfer.
