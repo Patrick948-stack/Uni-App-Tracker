@@ -30,7 +30,10 @@ Encrypt work on the device, offer optional sync and preserve existing saved data
 - [x] Show a local-date work calendar and filterable before/after history with restoration and retention controls.
 - [x] Test interrupted uploads, retry, wrong passwords, stale edits and version restoration.
 - [ ] Test physical iOS and Android devices and complete an independent security review.
-- [ ] Evaluate verified email, recovery keys, reviewer permissions and calendar subscriptions within free hosting limits.
+- [x] Test email verification, legacy enrollment, session revocation and password reset preserving essays and revisions with a simulated inbox and disposable PostgreSQL.
+- [x] Provide an independent encrypted recovery file and code for local and synced profiles.
+- [ ] Activate Descope Free and verify delivery and password reset with a live test mailbox.
+- [ ] Evaluate reviewer permissions and calendar subscriptions within free hosting limits.
 - [ ] Evaluate native mobile support after testing the responsive workflows.
 
 ## Acceptance scorecard • target above 95%
