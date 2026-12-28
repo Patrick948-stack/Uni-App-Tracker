@@ -14,7 +14,7 @@ async function request<T>(secret: string, body: object): Promise<T> {
     method: "POST",
     credentials: "omit",
     cache: "no-store",
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout("action" in body && body.action === "signout" ? 2500 : 15000),
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + secret },
     body: JSON.stringify(body),
   }).catch(() => null);
@@ -111,7 +111,11 @@ export function connect(id: string, session: Session, notify: (s: SyncStatus) =>
   notify("Synced");
   if (read().cloud?.dirty) void flush();
   return {
-    flush,
+    async signOut() {
+      await flush();
+      // Best effort when disconnected. The token exists only in this page and expires server-side.
+      await request(session.token, { action: "signout" }).catch(() => undefined);
+    },
     check,
     write(record: Envelope) {
       localStorage.setItem(id, JSON.stringify({ ...record, cloud: { version, dirty: true } }));

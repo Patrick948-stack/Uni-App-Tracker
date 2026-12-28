@@ -69,7 +69,7 @@ export async function lock() {
 
   // Hide the unlocked DOM immediately, even if the reload takes time.
   document.body.hidden = true;
-  await connection?.flush();
+  await connection?.signOut();
   window.location.reload();
 }
 
@@ -97,7 +97,7 @@ export async function enter(
       : prefix + value;
   const id = await storageId(email);
   const source = await storageId(oldName.trim().toLowerCase());
-  if (!name.trim()) throw Error("Enter a workspace name.");
+  if (!name.trim()) throw Error("Enter your email address.");
   const backup = mode === "restore" ? await file?.text() : undefined;
   if (mode === "restore" && !backup) throw Error("Choose an encrypted backup.");
   // Keep the exclusive lock until this page closes. Different workspaces are independent.

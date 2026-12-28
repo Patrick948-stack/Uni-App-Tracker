@@ -16,6 +16,7 @@ const input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("signup"), account: hash, record: envelope }),
   z.object({ action: z.literal("signin"), account: hash }),
   z.object({ action: z.literal("save"), version: z.uuid(), record: envelope }),
+  z.object({ action: z.literal("signout") }),
   z.object({ action: z.literal("check"), version: z.uuid() }),
 ]);
 const reply = (body: object, status = 200) =>
@@ -73,6 +74,10 @@ export default {
         const result = await sql.transaction(commands);
         const row = result.at(-1)?.[0];
         return row ? reply({ ...row, token }) : reply({}, 401);
+      }
+      if (body.action === "signout") {
+        await sql`DELETE FROM quill_sessions WHERE token=${secret}`;
+        return reply({ ok: true });
       }
       const [session] = await sql`SELECT account FROM quill_sessions WHERE token=${secret} AND expires>now()`;
       if (!session) return reply({}, 401);
