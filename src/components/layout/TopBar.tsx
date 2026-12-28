@@ -22,9 +22,9 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3.5 border-b border-[color-mix(in_srgb,var(--glass-border)_70%,transparent)] bg-[color-mix(in_srgb,var(--glass-bg)_70%,transparent)] px-4 py-3.5 backdrop-blur-xl">
       <Brand />
-      <span className="hidden lg:block text-xs text-[var(--muted)]">{status}</span>
-      <div className="flex flex-1 items-center justify-end gap-2.5">
-        <div className="relative flex min-w-0 flex-1 max-w-[420px] items-center">
+      <span className="hidden min-[370px]:block text-xs text-[var(--muted)]">{status}</span>
+      <div className="contents sm:flex sm:flex-1 items-center justify-end gap-2.5">
+        <div className="relative order-last sm:order-none flex min-w-0 basis-full sm:flex-1 sm:max-w-[420px] items-center">
           <label className="sr-only" htmlFor="globalSearch">
             Search
           </label>

@@ -52,6 +52,13 @@ export interface University {
     portal: string;
   };
   feeNotes?: string;
+  annualCost?: number;
+  grants?: number;
+  interview?: string;
+  interviewDone?: boolean;
+  interviewNotes?: string;
+  decision?: string;
+  letters?: {id:string; name:string; due:string; follow:string; status:"Requested"|"Agreed"|"Submitted"|"Declined"}[];
   notes: {
     admissions: string;
     academics: string;

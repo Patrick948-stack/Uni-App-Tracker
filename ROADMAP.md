@@ -9,16 +9,16 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 - [ ] Add storage quota warnings and real recoverable daily backups with retention controls.
 
 ## Make deadlines actionable
-- [ ] Combine open tasks and active school deadlines into a searchable agenda with urgency filters and school links.
-- [ ] Download all-day calendar events and separate school and task spreadsheets without private notes or credentials.
-- [ ] Add recommendation requests with status, due date, follow-up and school association.
-- [ ] Add interview scheduling, preparation notes and decision dates to the agenda.
+- [x] Combine open tasks and active school deadlines into a searchable agenda with urgency filters and school links.
+- [x] Download all-day calendar events and separate school and task spreadsheets without private notes or credentials.
+- [x] Add recommendation requests with status, due date, follow-up and school association.
+- [x] Add interview scheduling, preparation notes and decision dates to the agenda.
 
 ## Help applicants make decisions and write
-- [ ] Compare annual costs after grants, preserve missing values and link to calculators.
+- [x] Compare annual costs after grants, preserve missing values and link to calculators.
 - [ ] Offer optional essay starters without overwriting drafts.
 - [ ] Print or save a clean essay copy as PDF.
-- [ ] Show per-school task and checklist progress.
+- [x] Show per-school task and checklist progress.
 - [ ] Add historical progress charts after collecting real history.
 
 ## Verify and release
@@ -41,7 +41,7 @@ Score the local application planner, not an admissions portal. Each of 25 checks
 Compare planning workflows against [Common App requirements](https://recsupport.commonapp.org/recommendersupport/s/article/Where-can-I-find-the-Requirements-Grid) and [BigFuture cost planning](https://bigfuture.collegeboard.org/pay-for-college/get-started/college-costs-and-college-lists). Their strengths include published school requirements and cost research. Our opportunity is organizing personal work across platforms, tracking individual offers and exporting it privately. Manual data entry remains a disadvantage.
 
 ## Public release gates
-- [ ] Original name, scalable logo and consistent responsive layout.
+- [x] Original name, scalable logo and consistent responsive layout.
 - [ ] MIT source and a zero-cost static hosting workflow.
 - [x] Separate encrypted local workspaces, explicit lock, idle lock and encrypted backup transfer.
 - [x] Verify independent concurrent users, incorrect passphrases, recovery and return to saved essays. Block release on failed isolation.

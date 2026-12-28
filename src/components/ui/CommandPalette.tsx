@@ -2,6 +2,7 @@ import { Command } from "cmdk";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
+  CalendarDays,
   BookMarked,
   Compass,
   Download,
@@ -105,7 +106,8 @@ export function CommandPalette() {
                   { label: "Dashboard", to: "/dashboard", icon: LayoutDashboard },
                   { label: "Universities", to: "/universities", icon: GraduationCap },
                   { label: "Guided Research", to: "/guided", icon: Compass },
-                  { label: "Tasks", to: "/tasks", icon: ListChecks },
+                  { label: "Planner", to: "/planner", icon: CalendarDays },
+  { label: "Tasks", to: "/tasks", icon: ListChecks },
                   { label: "Essays", to: "/essays", icon: PenLine },
                   { label: "Tracking", to: "/tracking", icon: BookMarked },
                   { label: "Backup", to: "/storage", icon: Save },

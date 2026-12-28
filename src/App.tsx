@@ -24,6 +24,7 @@ const UniversitiesPage = lazy(() =>
 const GuidedResearchPage = lazy(() =>
   import("@/pages/GuidedResearchPage").then((m) => ({ default: m.GuidedResearchPage })),
 );
+const PlannerPage = lazy(() => import("@/pages/PlannerPage"));
 const TasksPage = lazy(() => import("@/pages/TasksPage").then((m) => ({ default: m.TasksPage })));
 const EssaysPage = lazy(() => import("@/pages/EssaysPage").then((m) => ({ default: m.EssaysPage })));
 const TrackingPage = lazy(() => import("@/pages/TrackingPage").then((m) => ({ default: m.TrackingPage })));
@@ -57,6 +58,7 @@ function App() {
                 <Route path="dashboard" element={<DashboardPage />} />
                 <Route path="universities" element={<UniversitiesPage />} />
                 <Route path="guided" element={<GuidedResearchPage />} />
+                <Route path="planner" element={<PlannerPage />} />
                 <Route path="tasks" element={<TasksPage />} />
                 <Route path="essays" element={<EssaysPage />} />
                 <Route path="tracking" element={<TrackingPage />} />

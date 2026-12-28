@@ -41,6 +41,16 @@ const universitySchema = z.object({
     portal: z.string(),
   }),
   feeNotes: z.string().optional(),
+  annualCost: z.number().nonnegative().optional(),
+  grants: z.number().nonnegative().optional(),
+  interview: z.string().optional(),
+  interviewDone: z.boolean().optional(),
+  interviewNotes: z.string().optional(),
+  decision: z.string().optional(),
+  letters: z.array(z.object({
+    id: z.string(), name:z.string(), due:z.string(), follow:z.string(),
+    status:z.enum(["Requested","Agreed","Submitted","Declined"]),
+  })).optional(),
   notes: z.object({
     admissions: z.string(),
     academics: z.string(),

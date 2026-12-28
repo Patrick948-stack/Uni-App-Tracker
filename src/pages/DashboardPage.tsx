@@ -6,6 +6,7 @@ import { useSearchStore } from "@/store/useSearchStore";
 import { useUIStore } from "@/store/useUIStore";
 import { toast } from "@/store/useToastStore";
 import { daysUntil, formatDate, formatDaysUntil } from "@/lib/dates";
+import { applying } from "@/lib/planner";
 import { priorityScore } from "@/lib/priority";
 import { cn } from "@/lib/cn";
 import { GlassCard } from "@/components/ui/GlassCard";
@@ -35,7 +36,7 @@ export function DashboardPage() {
 
   const nextDeadlines = useMemo(() => {
     return universities
-      .filter((u) => !!u.deadline && u.name.toLowerCase().includes(query))
+      .filter((u) => applying(u) && !!u.deadline && u.name.toLowerCase().includes(query))
       .filter((u) => !focusSchoolId || u.id === focusSchoolId)
       .map((u) => ({ u, d: daysUntil(u.deadline) }))
       .filter((x): x is { u: (typeof universities)[number]; d: number } => x.d !== null)
@@ -62,6 +63,11 @@ export function DashboardPage() {
 
   return (
     <div className="grid gap-3.5">
+      <div className="flex items-center justify-between gap-3 py-2">
+        <div><p className="text-sm text-[var(--muted)]">{new Date().toLocaleDateString("en-US",{weekday:"long", month:"long",day:"numeric"})}</p>
+        <h1 className="text-2xl font-bold tracking-tight">Application overview</h1></div>
+        <Button onClick={() => navigate("/planner")}>Open planner</Button>
+      </div>
       <div className="grid gap-3.5 @xl:grid-cols-2">
         <GlassCard>
           <header className="flex items-center justify-between gap-3">
