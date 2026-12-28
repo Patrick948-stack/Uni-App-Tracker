@@ -86,7 +86,7 @@ test('storage failure shows a retry and permits an emergency encrypted download'
   await expect(page.getByRole('alert')).toContainText('unsaved');
   const download = page.waitForEvent('download');
   await page.getByRole('alert').getByText('Download encrypted backup').click();
-  expect((await download).suggestedFilename()).toMatch(/admitleaf/);
+  expect((await download).suggestedFilename()).toMatch(/quill/);
   await page.getByText('Retry save').click();
   await expect(page.getByText('Changes unsaved.',{exact:false})).toHaveCount(0);
   await page.getByRole('button',{name:'Lock',exact:true}).click();

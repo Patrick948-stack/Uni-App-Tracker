@@ -1,4 +1,4 @@
-# University Application Hub improvement plan
+# Quill improvement plan
 
 Keep the tracker useful offline and preserve existing saved data. Check boxes after verification. Ship each milestone independently.
 

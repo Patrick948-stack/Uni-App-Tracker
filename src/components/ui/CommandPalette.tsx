@@ -107,7 +107,7 @@ export function CommandPalette() {
                   { label: "Universities", to: "/universities", icon: GraduationCap },
                   { label: "Guided Research", to: "/guided", icon: Compass },
                   { label: "Planner", to: "/planner", icon: CalendarDays },
-  { label: "Tasks", to: "/tasks", icon: ListChecks },
+                  { label: "Tasks", to: "/tasks", icon: ListChecks },
                   { label: "Essays", to: "/essays", icon: PenLine },
                   { label: "Tracking", to: "/tracking", icon: BookMarked },
                   { label: "Backup", to: "/storage", icon: Save },

@@ -66,7 +66,7 @@ export function DashboardPage() {
       <div className="flex items-center justify-between gap-3 py-2">
         <div><p className="text-sm text-[var(--muted)]">{new Date().toLocaleDateString("en-US",{weekday:"long", month:"long",day:"numeric"})}</p>
         <h1 className="text-2xl font-bold tracking-tight">Application overview</h1></div>
-        <Button onClick={() => navigate("/planner")}>Open planner</Button>
+        <Button variant="primary" className="shrink-0" onClick={() => navigate("/planner")}>Open planner</Button>
       </div>
       <div className="grid gap-3.5 @xl:grid-cols-2">
         <GlassCard>
@@ -107,7 +107,7 @@ export function DashboardPage() {
                         {u.round || "—"} • {formatDate(u.deadline)}
                       </div>
                     </div>
-                    <div className="font-extrabold">{formatDaysUntil(d)}</div>
+                    <div className={cn("rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap",d<0?"bg-red-500/10 text-[var(--color-danger-text)]":"bg-blue-500/10 text-[var(--color-accent-text)]")}>{formatDaysUntil(d)}</div>
                   </div>
                 </button>
               </li>
@@ -117,9 +117,9 @@ export function DashboardPage() {
 
         <GlassCard>
           <header className="flex items-center justify-between gap-3">
-            <h2 className="text-[1.05rem] font-bold">What should I do next?</h2>
+            <h2 className="text-[1.05rem] font-bold">Next tasks</h2>
             <Button size="sm" onClick={() => navigate("/tasks")}>
-              Focus: next 3
+              All tasks
             </Button>
           </header>
           <ul className="mt-3 grid gap-2.5 list-none p-0">
@@ -143,7 +143,7 @@ export function DashboardPage() {
                     onKeyDown={
                       clickable
                         ? (e) => {
-                            if (e.key === "Enter" || e.key === " ") openSchool(t.universityId);
+                            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSchool(t.universityId); }
                           }
                         : undefined
                     }

@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 /* ==========================================================
-   Design tokens — AdmitLeaf theme
+   Design tokens — Quill theme
    Light mode is the default; dark mode overrides via [data-theme="dark"]
    ========================================================== */
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     Helvetica, Arial, sans-serif;
 
-  --color-accent: #086553;
-  --color-accent-2: #168975;
+  --color-accent: #3b82f6;
+  --color-accent-2: #8b5cf6;
   --color-danger: #ef4444;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
@@ -23,37 +23,42 @@
 
 :root {
   color-scheme: light;
-  --bg-0: #f6f8f8;
-  --text: #162e2b;
-  --muted: #506362;
-  --tiny: #556866;
-  --glass-bg: #fff;
-  --glass-bg-2: #f4f7f6;
-  --glass-border: #dce5e2;
-  --glass-inner: #eef4f2;
-  --shadow: 0 1px 2px #112e2410;
-  --shadow-strong: 0 3px 10px #112e2410;
+  --bg-0: #f4f7ff;
+  --bg-1: #eef3ff;
+  --bg-2: #fff7f0;
+  --text: #111b35;
+  --muted: #41506a;
+  --tiny: #4b5871;
+  --glass-bg: rgba(255,255,255,.78);
+  --glass-bg-2: #edf2ff;
+  --glass-border: #dce4f6;
+  --glass-inner: #eef4ff;
+  --shadow: 0 3px 12px #1e398009, 0 1px 2px #1125600c;
+  --shadow-strong: 0 5px 18px #16318114;
   --glow: 0 0 0 1px var(--glass-border);
-  --field-bg: var(--glass-bg);
-  --field-border: #c8d6d1;
-  --field-focus: #228774;
-  --color-accent-text: #086553;
+  --field-bg: #ffffffbb;
+  --field-border: #c6d2ec;
+  --field-focus: #3b82f6;
+  --color-accent-text: #1d4ed8;
   --color-danger-text: #b42337;
   --color-success-text: #156d42;
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-0: #101817;
-  --text: #eff8f5;
-  --muted: #b7c7c3;
-  --tiny: #acbeba;
-  --glass-bg: #192522;
-  --glass-bg-2: #233531;
-  --glass-border: #334743;
-  --glass-inner: #31433f;
-  --field-border: #536762;
-  --color-accent-text: #88e4c2;
-  --color-danger-text: #ff9ea9;
+  --bg-0: #060913;
+  --bg-1: #0b1230;
+  --bg-2: #0b0f22;
+  --text: #f5f7ff;
+  --muted: #c5d1ee;
+  --tiny: #b6c2df;
+  --glass-bg: #121a30de;
+  --glass-bg-2: #253152;
+  --glass-border: #334265;
+  --glass-inner: #31406a;
+  --field-bg: #101a34cc;
+  --field-border: #516287;
+  --color-accent-text: #a8caff;
+  --color-danger-text: #ffadba;
   --color-success-text: #88e4c2;
 }
 
@@ -101,10 +106,18 @@ body {
 }
 
 /* Shared workspace surfaces */
-body { background: var(--bg-0); }
+body {
+  background:
+    radial-gradient(1200px 800px at 15% 10%, rgba(59, 130, 246, 0.22), transparent 60%),
+    radial-gradient(900px 700px at 85% 20%, rgba(139, 92, 246, 0.18), transparent 55%),
+    radial-gradient(1100px 900px at 45% 95%, rgba(255, 146, 86, 0.14), transparent 55%),
+    linear-gradient(160deg, var(--bg-0), var(--bg-1) 45%, var(--bg-2));
+  background-attachment: fixed;
+}
 .glass-surface {
   min-width: 0;
   background: var(--glass-bg);
+  backdrop-filter: blur(18px);
   border: 1px solid var(--glass-border);
   box-shadow: var(--shadow);
 }

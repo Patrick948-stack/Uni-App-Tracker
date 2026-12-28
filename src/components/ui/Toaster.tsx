@@ -14,7 +14,7 @@ export function Toaster() {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-[60] grid gap-2.5"
+      className="fixed bottom-20 md:bottom-4 pointer-events-none right-4 z-[60] grid gap-2.5"
       aria-live="polite"
       aria-label="Notifications"
     >

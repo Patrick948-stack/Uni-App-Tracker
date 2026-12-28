@@ -6,7 +6,7 @@ import { Input, FormRow, Select } from "@/components/ui/Field";
 
 export function Brand() {
   return <div className="flex items-center gap-2 text-xl font-bold tracking-tight">
-    <img width="34" height="34" src={import.meta.env.BASE_URL + "favicon.svg"} alt="" />AdmitLeaf
+    <img width="34" height="34" src={import.meta.env.BASE_URL + "favicon.svg"} alt="" />Quill
   </div>;
 }
 

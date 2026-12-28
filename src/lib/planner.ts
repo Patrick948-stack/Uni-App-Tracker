@@ -37,7 +37,7 @@ export function agenda(schools: University[], tasks: Task[]) {
 function download(name:string, type:string, contents:string) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([contents], {type}));
-  a.download = "admitleaf-" + name;
+  a.download = "quill-" + name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -76,11 +76,11 @@ function fold(line:string) {
 
 export function calendar(rows:ReturnType<typeof agenda>) {
   const stamp = new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+Z/,"Z");
-  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//AdmitLeaf//Planner//EN"];
+  const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Quill//Planner//EN"];
   for (const row of rows) {
     const title = [row.title,row.school].filter(Boolean).join(" — ")
       .replace(/[\\,;]/g, "\\$&").replace(/\r\n?|\n/g,"\\n");
-    lines.push("BEGIN:VEVENT","UID:"+encodeURIComponent(row.id)+"@admitleaf.local","DTSTAMP:"+stamp,
+    lines.push("BEGIN:VEVENT","UID:"+encodeURIComponent(row.id)+"@quill.local","DTSTAMP:"+stamp,
       "DTSTART;VALUE=DATE:"+row.date.replaceAll("-",""),"SUMMARY:"+title,"END:VEVENT");
   }
   download("agenda.ics","text/calendar;charset=utf-8",[...lines,"END:VCALENDAR",""].map(fold).join("\r\n"));

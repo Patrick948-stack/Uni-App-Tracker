@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { useAppStore } from "@/store/useAppStore";
 
 const encoder = new TextEncoder();
+// Keep the original storage and file identifiers so early builds still open.
 const prefix = "admitleaf:1:";
 const legacy = "uah:v2";
 export const useSaveState = create<{ status: "Saving" | "Saved" | "Unsaved" }>(() => ({ status: "Saved" }));
@@ -62,7 +63,7 @@ export async function enter(name: string, password: string, mode: "create" | "op
       if (mode === "open" && !current) throw Error("Check your workspace name and passphrase.");
       const record = JSON.parse(backup ?? current ?? "null");
       if ((mode === "restore" || mode === "open") && record?.format !== "admitleaf-1")
-        throw Error("Choose an AdmitLeaf encrypted backup.");
+        throw Error("Choose a Quill encrypted backup.");
       const salt = record?.salt ?? encode(crypto.getRandomValues(new Uint8Array(16)));
       const key = await derive(password, salt);
       if (record) {

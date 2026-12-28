@@ -12,7 +12,7 @@ type ButtonProps = HTMLMotionProps<"button"> & {
 };
 
 const variantClasses: Record<Variant, string> = {
-  primary: "border border-transparent bg-[var(--color-accent)] text-white hover:brightness-110",
+  primary: "border border-transparent bg-gradient-to-r from-blue-700 to-violet-700 text-white hover:brightness-110",
   glass: "border border-[var(--field-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-bg-2)]",
   danger: "border border-transparent bg-red-700 text-white hover:bg-red-800",
   ghost: "border border-transparent bg-transparent text-[var(--text)] hover:bg-white/10",
