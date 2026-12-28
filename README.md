@@ -46,7 +46,13 @@ node scripts/benchmark.mjs
 
 The browser suite builds the production bundle, starts a local preview and runs Chromium with synthetic data. The benchmark uses that build. See the [roadmap and scorecard](ROADMAP.md) for scope and results.
 
-## Host a free public copy
+## Production hosting on Vercel
+
+Use the free [Hobby plan](https://vercel.com/docs/plans/hobby) for this personal, noncommercial project. Import the repository at its root. The checked-in `vercel.json` builds the static Vite site in `dist/`. No environment variables, database, paid domain or add-ons are needed. Stay within the free allowances. Exceeding them can pause service.
+
+Use the stable production address for student work. Browser storage is separate on preview deployments, localhost and GitHub Pages. Download an encrypted backup before switching addresses and restore it on the destination site.
+
+## Backup hosting on GitHub Pages
 
 GitHub Pages supports [public repositories on GitHub Free](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages). Use a dedicated GitHub account or organization if other projects sharing its Pages origin are untrusted. Stay within the hosting and Actions allowances.
 

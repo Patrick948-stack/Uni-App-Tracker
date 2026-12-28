@@ -28,3 +28,8 @@ dist-ssr
 
 playwright-report/
 test-results/
+
+# Vercel project metadata and local environment files
+.vercel/
+.env
+.env.*

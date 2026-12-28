@@ -1,0 +1,8 @@
+.claude
+.github
+docs
+legacy-vanilla
+playwright-report
+test-results
+tests
+.env*
