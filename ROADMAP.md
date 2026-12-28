@@ -1,6 +1,6 @@
 # Quill improvement plan
 
-Keep the tracker useful offline and preserve existing saved data. Check boxes after verification. Ship each milestone independently.
+Keep student work local and preserve existing saved data. Check boxes after verification. Ship each milestone independently.
 
 ## Protect existing work
 - [x] Inspect storage, routes, test setup and the README backlog.
@@ -22,7 +22,7 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 - [x] Add historical progress charts after collecting real history.
 
 ## Verify and release
-- [ ] Check production build, lint, browser suite and phone layout. Document usage and limitations.
+- [x] Check production build, lint, browser suite and phone layout. Document usage and limitations.
 - [ ] Audit keyboard and screen reader flows on real devices.
 - [x] Prepare opt-in demo hosting with sample data and route fallback.
 - [ ] Design authenticated sync, revocable reviewer access, calendar subscriptions and email reminders with privacy controls before enabling network services.
@@ -30,7 +30,7 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 
 ## Acceptance scorecard • target above 95%
 
-Score the local application planner, not an admissions portal. Each of 25 checks earns 4 points only with evidence. Target all 25 in this pass, rerun failures, and block release on data loss or broken build regardless of points. No credit for plans. This is a project rubric, not a population crash probability.
+Score the local application planning workflows. Each of 25 checks earns 4 points only with evidence. Target all 25 in this pass, rerun failures, and block release on data loss or broken build regardless of points. No credit for plans. These checks do not estimate a real-world crash rate.
 
 - Usefulness (32) — add and focus a school, complete a task, save an essay, filter combined deadlines, track recommendations, compare net costs, calendar download, spreadsheet download.
 - UI (20) — desktop navigation, 390px navigation without horizontal overflow, keyboard access to new tools, readable dark mode, helpful empty states.
@@ -50,3 +50,26 @@ Compare planning workflows against [Common App requirements](https://recsupport.
 - [x] Separate degrees, programs and entry terms at the same institution across search, tasks, essays and exports.
 - [x] Add faculty outreach, funding deadlines, stipend terms, graduate research guidance, writing starters and a customizable checklist.
 - [x] Verify multiple programs survive locking, reopening and encrypted transfer.
+
+## Results for the graduate application release
+
+**25 of 25 local checks passed (100 points).** This measures the checklist above. The score does not predict an individual student's satisfaction, establish security or rank Quill against other tools.
+
+| Area | Passed | Points | Evidence |
+| --- | ---: | ---: | --- |
+| Usefulness | 8/8 | 32 | [Core flow](tests/e2e/core-flow.spec.ts), [planner](tests/e2e/planner.spec.ts), [essays](tests/e2e/essays.spec.ts) and [two programs at one university](tests/e2e/graduate.spec.ts) |
+| UI | 5/5 | 20 | [Keyboard and automated accessibility](tests/e2e/accessibility.spec.ts), [desktop](docs/screenshots/quill-dashboard.png), [dark phone view](docs/screenshots/quill-planner.png) and empty-state tests. All eight main routes fit 390 CSS pixels in Chromium, including a separate long graduate program name check. |
+| Speed | 4/4 | 16 | [Local benchmark](scripts/benchmark.mjs) measured 287 ms median from navigation through scripted unlock to the dashboard, 51 ms warm planner, 190 KiB gzip for requested JS and 189 ms to filter 500 tasks. |
+| Reliability | 6/6 | 24 | [Recovery and isolation tests](tests/e2e/restore.spec.ts), [rapid essay edits and paste](tests/e2e/essays.spec.ts) and zero uncaught page errors during the benchmark. |
+| Engineering | 2/2 | 8 | Clean install, production build, lint and 17 Chromium tests passed locally. The dependency audit reported zero known vulnerabilities in the installed versions. |
+
+The benchmark used five fresh local Chromium contexts with encrypted synthetic data. Dashboard times were 279, 289, 288, 274 and 287 ms. Automated typing excludes human time, and localhost excludes public network latency. Repeat with the commands in the [README](README.md). The UI review covers a subset of interactions and themes. Test on real devices and with assistive technology before making broader accessibility claims.
+
+### When to use another tool
+
+| Student need | Useful starting point | Where Quill helps |
+| --- | --- | --- |
+| Build a college list | [BigFuture's free planning guide](https://bigfuture.collegeboard.org/media/pdf/bigfuture-planforcollege-flyer.pdf) | Keep individualized notes and compare actual offers after shortlisting programs. |
+| Check participating colleges' requirements | [Common App requirements grid](https://recsupport.commonapp.org/recommendersupport/s/article/Where-can-I-find-the-Requirements-Grid) | Bring manually verified deadlines together across portals, including graduate departments. |
+| Submit a graduate application | The department's own application portal | Track separate faculty conversations, statements, funding, recommendations and interview prep. |
+| Work across devices or collaborate live | A shared spreadsheet or document | Quill favors private local drafts and manual encrypted transfers. It lacks live co-editing and automatic sync. |
