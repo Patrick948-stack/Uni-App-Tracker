@@ -25,3 +25,6 @@ dist-ssr
 
 # Personal learning notes — not meant for GitHub
 .claude/
+
+playwright-report/
+test-results/

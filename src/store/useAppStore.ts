@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+
 import { uid } from "@/lib/id";
 import { makeEssay, makeTask, makeUniversity } from "@/lib/factories";
 import { appStateSchema } from "@/types/schema";
@@ -18,7 +18,7 @@ import type {
 
 const EMPTY_RESEARCH_NOTE: GuidedResearchNote = { link: "", notes: "", done: false };
 
-const STORAGE_KEY = "uah:v2";
+
 
 function defaultState(): AppState {
   return {
@@ -87,7 +87,6 @@ interface AppActions {
 export type AppStore = AppState & AppActions;
 
 export const useAppStore = create<AppStore>()(
-  persist(
     (set, get) => ({
       ...defaultState(),
 
@@ -282,19 +281,4 @@ export const useAppStore = create<AppStore>()(
         }));
       },
     }),
-    {
-      name: STORAGE_KEY,
-      // Only persist plain data, never the action functions.
-      partialize: (s): AppState => ({
-        meta: s.meta,
-        universities: s.universities,
-        tasks: s.tasks,
-        essays: s.essays,
-        storyVault: s.storyVault,
-        reusableBlocks: s.reusableBlocks,
-        snapshots: s.snapshots,
-        dailySnapshots: s.dailySnapshots,
-      }),
-    },
-  ),
 );

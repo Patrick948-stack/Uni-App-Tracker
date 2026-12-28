@@ -43,5 +43,5 @@ Compare planning workflows against [Common App requirements](https://recsupport.
 ## Public release gates
 - [ ] Original name, scalable logo and consistent responsive layout.
 - [ ] MIT source and a zero-cost static hosting workflow.
-- [ ] Separate encrypted local workspaces, explicit lock, idle lock and encrypted backup transfer.
-- [ ] Verify independent concurrent users, incorrect passphrases, recovery and return to saved essays. Block release on failed isolation.
+- [x] Separate encrypted local workspaces, explicit lock, idle lock and encrypted backup transfer.
+- [x] Verify independent concurrent users, incorrect passphrases, recovery and return to saved essays. Block release on failed isolation.

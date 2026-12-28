@@ -141,7 +141,7 @@ export function CommandPalette() {
                   className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2.5 text-[0.92rem] data-[selected=true]:bg-[color-mix(in_srgb,var(--color-accent)_16%,transparent)]"
                 >
                   <Download size={16} className="text-[var(--tiny)]" />
-                  Export data as JSON
+                  Download encrypted backup
                 </Command.Item>
                 <Command.Item
                   onSelect={() => run(() => navigate("/storage"))}

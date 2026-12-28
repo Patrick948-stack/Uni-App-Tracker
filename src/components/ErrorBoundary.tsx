@@ -30,8 +30,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <GlassCard hover={false} className="w-[min(480px,92vw)] text-center">
             <h1 className="text-[1.1rem] font-bold">Something broke.</h1>
             <p className="mt-2 text-[var(--muted)]">
-              This screen hit an unexpected error. Your data is safe in local storage — reloading usually fixes
-              this.
+              This screen hit an unexpected error. Reload to reopen your last saved workspace. Unsaved changes may be lost.
             </p>
             <Button variant="primary" className="mt-4" onClick={() => window.location.reload()}>
               Reload

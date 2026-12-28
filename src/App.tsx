@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from "motion/react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAppStore } from "@/store/useAppStore";
 import { useThemeSync } from "@/hooks/useThemeSync";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
-import { Background } from "@/components/layout/Background";
+
 import { Toaster } from "@/components/ui/Toaster";
 import { ShortcutsOverlay } from "@/components/ui/ShortcutsOverlay";
-import { LoadingScreen } from "@/screens/LoadingScreen";
+
 import { OnboardingScreen } from "@/screens/OnboardingScreen";
 import { AppShell } from "@/components/layout/AppShell";
 
@@ -34,34 +34,18 @@ function App() {
   useGlobalShortcuts();
   const hasData = useAppStore((s) => s.hasData());
   const maybeDailySnapshot = useAppStore((s) => s.maybeDailySnapshot);
-  const [booted, setBooted] = useState(false);
-
-  useEffect(() => {
-    const ms = hasData ? 1000 : 1600;
-    const t = setTimeout(() => setBooted(true), ms);
-    return () => clearTimeout(t);
-    // Intentionally run once: this is a one-time boot splash, not a reaction to hasData changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    if (booted) maybeDailySnapshot();
-  }, [booted, maybeDailySnapshot]);
+  useEffect(() => { maybeDailySnapshot(); }, [maybeDailySnapshot]);
 
   return (
     <>
-      <Background />
+
       <Toaster />
       <Suspense fallback={null}>
         <CommandPalette />
       </Suspense>
       <ShortcutsOverlay />
       <AnimatePresence mode="wait">
-        {!booted ? (
-          <motion.div key="loading" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-            <LoadingScreen />
-          </motion.div>
-        ) : !hasData ? (
+        {!hasData ? (
           <motion.div key="onboarding" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
             <OnboardingScreen />
           </motion.div>

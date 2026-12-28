@@ -1,3 +1,5 @@
+import { Brand } from "./Workspace";
+import { lock } from "@/lib/workspace";
 import { motion } from "motion/react";
 import { type FormEvent, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
@@ -46,16 +48,9 @@ export function OnboardingScreen() {
   return (
     <div className="min-h-screen p-5">
       <header className="mx-auto mb-4 flex max-w-[980px] items-center justify-between gap-3.5">
-        <div className="flex items-center gap-2.5">
-          <span
-            className="grid h-[34px] w-[34px] place-items-center rounded-xl border border-white/40 bg-gradient-to-br from-blue-500/35 to-violet-500/25 shadow-sm"
-            aria-hidden="true"
-          >
-            ◆
-          </span>
-          <span className="font-bold tracking-tight">University Application Hub</span>
-        </div>
-        <ThemeToggle />
+        <Brand />
+        <Button onClick={lock}>Lock</Button>
+        <ThemeToggle compact />
       </header>
 
       <main className="mx-auto max-w-[720px]">

@@ -21,8 +21,9 @@ export function EssaysPage() {
   const removeReusableBlock = useAppStore((s) => s.removeReusableBlock);
 
   const query = useSearchStore((s) => s.query).trim().toLowerCase();
-  const [schoolId, setSchoolId] = useState("");
-  const [activeEssayId, setActiveEssayId] = useState<string | null>(null);
+  const [recent] = useState(() => [...essays].sort((a,b) => b.lastEdited.localeCompare(a.lastEdited))[0]);
+  const [schoolId, setSchoolId] = useState(recent?.universityId ?? "");
+  const [activeEssayId, setActiveEssayId] = useState<string | null>(recent?.id ?? null);
   const [addOpen, setAddOpen] = useState(false);
 
   const schoolEssays = useMemo(
@@ -35,12 +36,12 @@ export function EssaysPage() {
     <div className="grid gap-3.5">
       <div className="grid gap-1.5">
         <h1 className="text-[1.25rem] font-bold tracking-tight">Essays</h1>
-        <p className="text-[var(--muted)]">Unlimited supplementals + a lightweight rich-text editor.</p>
+        <p className="text-[var(--muted)]">Your most recently edited draft opens automatically.</p>
       </div>
 
       <div className="grid gap-3.5 @xl:grid-cols-2">
         <GlassCard>
-          <header className="flex items-center justify-between gap-3">
+          <header className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-[1.05rem] font-bold">Essay list</h2>
             <div className="flex gap-2.5">
               <Select
@@ -50,7 +51,7 @@ export function EssaysPage() {
                   setSchoolId(e.target.value);
                   setActiveEssayId(null);
                 }}
-                className="w-auto"
+                className="min-w-0 max-w-full"
               >
                 <option value="">Pick a school…</option>
                 {universities.map((u) => (

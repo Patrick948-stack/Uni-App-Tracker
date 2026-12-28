@@ -17,18 +17,18 @@ export function StoragePage() {
     <div className="grid gap-3.5">
       <div className="grid gap-1.5">
         <h1 className="text-[1.25rem] font-bold tracking-tight">Backup & Storage</h1>
-        <p className="text-[var(--muted)]">Export/import JSON and manage local data safely.</p>
+        <p className="text-[var(--muted)]">Restore encrypted backups from the lock screen under a new workspace name.</p>
       </div>
 
       <div className="grid gap-3.5 @xl:grid-cols-2">
         <GlassCard>
           <h2 className="text-[1.05rem] font-bold">Backup</h2>
-          <p className="mt-1 text-[var(--muted)]">Save your data to a JSON file you can restore later.</p>
+          <p className="mt-1 text-[var(--muted)]">Downloads include all drafts. Keep the passphrase separately. Only use legacy import for older, unencrypted JSON files.</p>
           <div className="mt-3 flex flex-wrap gap-2.5">
             <Button variant="primary" onClick={exportJSON}>
-              Export to JSON
+              Download encrypted backup
             </Button>
-            <Button onClick={() => fileInputRef.current?.click()}>Import JSON</Button>
+            <Button onClick={() => fileInputRef.current?.click()}>Import legacy JSON</Button>
             <input
               ref={fileInputRef}
               type="file"

@@ -12,19 +12,16 @@ type ButtonProps = HTMLMotionProps<"button"> & {
 };
 
 const variantClasses: Record<Variant, string> = {
-  primary:
-    "border border-[color-mix(in_srgb,var(--color-accent)_55%,white)] bg-gradient-to-b from-[color-mix(in_srgb,var(--color-accent)_88%,white)] to-[var(--color-accent)] text-white shadow-[0_14px_34px_rgba(59,130,246,0.28)] hover:brightness-[1.06]",
-  glass:
-    "border border-[color-mix(in_srgb,var(--glass-border)_70%,transparent)] bg-gradient-to-b from-white/20 to-white/10 text-[var(--text)] shadow-[0_8px_20px_rgba(0,0,0,0.10)] backdrop-blur-md",
-  danger:
-    "border border-[color-mix(in_srgb,var(--color-danger)_55%,white)] bg-gradient-to-b from-[color-mix(in_srgb,var(--color-danger)_88%,white)] to-[var(--color-danger)] text-white shadow-[0_14px_34px_rgba(239,68,68,0.22)]",
+  primary: "border border-transparent bg-[var(--color-accent)] text-white hover:brightness-110",
+  glass: "border border-[var(--field-border)] bg-[var(--glass-bg)] hover:bg-[var(--glass-bg-2)]",
+  danger: "border border-transparent bg-red-700 text-white hover:bg-red-800",
   ghost: "border border-transparent bg-transparent text-[var(--text)] hover:bg-white/10",
 };
 
 const sizeClasses: Record<Size, string> = {
-  md: "h-10 px-4 rounded-[14px] text-[0.95rem]",
-  sm: "h-8 px-2.5 rounded-xl text-[0.85rem]",
-  icon: "h-10 w-10 rounded-[14px] grid place-items-center p-0",
+  md: "h-10 px-4 rounded-lg text-[0.95rem]",
+  sm: "h-8 px-2.5 rounded-lg text-[0.85rem]",
+  icon: "h-10 w-10 rounded-lg grid place-items-center p-0",
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

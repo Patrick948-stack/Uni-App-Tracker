@@ -1,35 +1,22 @@
+import { backupContents } from "./workspace";
 import { appStateSchema } from "@/types/schema";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/store/useToastStore";
 
-export function exportJSON() {
-  const state = useAppStore.getState();
-
-  const payload = JSON.stringify(
-    {
-      meta: state.meta,
-      universities: state.universities,
-      tasks: state.tasks,
-      essays: state.essays,
-      storyVault: state.storyVault,
-      reusableBlocks: state.reusableBlocks,
-      snapshots: state.snapshots,
-      dailySnapshots: state.dailySnapshots,
-    },
-    null,
-    2,
-  );
-
+export async function exportJSON() {
+  let payload: string;
+  try { payload = await backupContents(); }
+  catch { toast("Wait for changes to save before exporting.", "error"); return; }
   const blob = new Blob([payload], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `university-application-hub-backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `admitleaf-backup_${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  toast("Exported JSON.", "success");
+  toast("Encrypted backup downloaded.", "success");
 }
 
 export function importJSONFile(file: File | undefined | null) {
