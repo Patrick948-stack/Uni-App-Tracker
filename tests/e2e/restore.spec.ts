@@ -70,7 +70,7 @@ test("independent encrypted drafts survive lock and backup transfer", async ({ p
   await third.goto("/");
   await login(third);
   await expect(third.getByRole("alert")).toContainText("another tab");
-  await third.getByRole("button",{name:"Restore backup"}).click();
+  await third.getByRole("button", { name: "Restore backup" }).click();
   await third.locator("input[type=file]").setInputFiles(file);
   await login(third, "copy", false, pass);
   await third.getByRole("link", { name: "Essays" }).click();
@@ -153,7 +153,7 @@ test("old device data is protected only after a successful migration", async ({ 
     ),
   );
   await page.reload();
-  await page.getByRole("button",{name:"Protect previous local data"}).click();
+  await page.getByRole("button", { name: "Protect previous local data" }).click();
   await page.locator("#confirm").fill(pass);
   await login(page);
   await expect(page.getByText("Original task")).toBeVisible();
@@ -161,4 +161,27 @@ test("old device data is protected only after a successful migration", async ({ 
   await page.reload();
   await login(page);
   await expect(page.getByText("Original task")).toBeVisible();
+});
+
+test("an independent recovery file opens without the account password", async ({ page }) => {
+  await seedApp(page);
+  await page.getByRole("link", { name: "Essays" }).click();
+  await page.locator("#richEditor").fill("My offline draft");
+  await page.getByRole("link", { name: "Backup" }).click();
+  await page.getByText("Create recovery backup").click();
+  const modal = page.getByRole("dialog");
+  const code = await modal.locator("code").innerText();
+  const download = page.waitForEvent("download");
+  await modal.getByText("Download recovery file").click();
+  const file = await (await download).path();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByText("Forgot password?").click();
+  await page.getByText("Use recovery file").click();
+  await page.locator("input[type=file]").setInputFiles(file);
+  await login(page, "copy", false, pass);
+  await expect(page.getByRole("alert")).toBeVisible();
+  await login(page, "copy", false, code);
+  await page.getByRole("link", { name: "Essays" }).click();
+  await expect(page.locator("#richEditor")).toHaveText("My offline draft");
 });

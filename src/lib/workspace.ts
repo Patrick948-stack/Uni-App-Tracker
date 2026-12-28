@@ -58,6 +58,23 @@ export async function resetPassword(email: string, password: string, code: strin
   await resetAccount(email.trim().toLowerCase(), password, salt, await exportKey(key), code);
 }
 
+async function encryptCurrent(key: CryptoKey, salt: string) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plain = JSON.stringify(useAppStore.getState());
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoder.encode(plain));
+  return JSON.stringify({
+    format: "admitleaf-1",
+    salt,
+    iv: encode(iv),
+    data: encode(new Uint8Array(data)),
+  });
+}
+
+export async function recoveryContents(code: string) {
+  const salt = encode(crypto.getRandomValues(new Uint8Array(16)));
+  return encryptCurrent(await derive(code, salt), salt);
+}
+
 let pending = Promise.resolve();
 let encryptBackup: () => Promise<string>;
 let revision = 0;
@@ -159,17 +176,7 @@ export async function enter(
           )
             throw Error("Could not read old data. Original data preserved.");
         }
-        async function encrypt() {
-          const iv = crypto.getRandomValues(new Uint8Array(12));
-          const plain = JSON.stringify(useAppStore.getState());
-          const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoder.encode(plain));
-          return JSON.stringify({
-            format: "admitleaf-1",
-            salt,
-            iv: encode(iv),
-            data: encode(new Uint8Array(data)),
-          });
-        }
+        const encrypt = () => encryptCurrent(key, salt);
         if (hosted && (mode === "link" || (mode === "create" && sync))) {
           if (mode === "link" && source !== id && localStorage.getItem(source) !== JSON.stringify(cached))
             throw Error("Close your other tab and try again.");

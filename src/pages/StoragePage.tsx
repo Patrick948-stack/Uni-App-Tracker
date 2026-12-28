@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/store/useToastStore";
-import { exportJSON, importJSONFile } from "@/lib/backup";
+import { exportRecovery, exportJSON, importJSONFile } from "@/lib/backup";
 import { GlassCard } from "@/components/ui/GlassCard";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/Switch";
@@ -12,6 +12,7 @@ export function StoragePage() {
   const copies = useAppStore((s) => s.dailySnapshots).filter((d) => d.contents);
   const resetAll = useAppStore((s) => s.resetAll);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [code, setCode] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   return (
@@ -23,6 +24,31 @@ export function StoragePage() {
         </p>
       </div>
 
+      <GlassCard>
+        <h2 className="text-lg font-bold">Offline recovery</h2>
+        <p className="mt-1 text-[var(--muted)]">
+          Save a separate copy you can open if you forget your password. It covers drafts and history up to
+          the time you download it. Create a fresh copy after major edits.
+        </p>
+        <Button className="mt-3" onClick={() => setCode(crypto.randomUUID())}>
+          Create recovery backup
+        </Button>
+      </GlassCard>
+      <Modal open={!!code} onClose={() => setCode("")} title="Save your recovery code">
+        <p>
+          Store this code in a password manager, separately from the file. Anyone with both can read this
+          copy. Quill won’t show this code again.
+        </p>
+        <code className="my-4 block select-all break-all rounded-lg border border-[var(--glass-border)] p-3">
+          {code}
+        </code>
+        <p>
+          To recover, choose Restore backup and enter this code as the password for a separate local profile.
+        </p>
+        <Button className="mt-4" variant="primary" onClick={() => exportRecovery(code)}>
+          Download recovery file
+        </Button>
+      </Modal>
       <div className="grid gap-3.5 @xl:grid-cols-2">
         <GlassCard>
           <h2 className="text-[1.05rem] font-bold">Backup</h2>
@@ -93,17 +119,15 @@ export function StoragePage() {
                 try {
                   const data = JSON.parse(copy.contents!);
                   if (
-                    !useAppStore
-                      .getState()
-                      .importState({
-                        ...data,
-                        meta: {
-                          ...data.meta,
-                          workDays: useAppStore.getState().meta.workDays,
-                          revisions: useAppStore.getState().meta.revisions,
-                        },
-                        dailySnapshots: copies,
-                      })
+                    !useAppStore.getState().importState({
+                      ...data,
+                      meta: {
+                        ...data.meta,
+                        workDays: useAppStore.getState().meta.workDays,
+                        revisions: useAppStore.getState().meta.revisions,
+                      },
+                      dailySnapshots: copies,
+                    })
                   )
                     throw Error();
                   toast("Recovery copy restored.", "success");

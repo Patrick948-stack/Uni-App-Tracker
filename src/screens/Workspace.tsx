@@ -209,6 +209,7 @@ export function Workspace({ children }: { children: ReactNode }) {
             if (creating && data.get("password") !== data.get("confirm"))
               throw Error("Passwords must match.");
             if (mode === "reset") {
+              if (!available) return;
               await resetPassword(email, String(data.get("password")), String(data.get("code")));
               setMode("open");
               setSent("");
@@ -241,11 +242,35 @@ export function Workspace({ children }: { children: ReactNode }) {
         }}
       >
         <h2 className="text-xl font-bold">{labels[mode]}</h2>
-        {mode === "reset" && (
+        {mode === "reset" && available && (
           <p className="text-sm text-[var(--muted)]">
             Recover a verified account using your email. Resetting your password signs out other sessions.
             Only synced work can be recovered. Older backup files still need their original password.
           </p>
+        )}
+        {mode === "reset" && (
+          <>
+            {!available && (
+              <p>
+                Email reset is unavailable on this site. If you’re signed in elsewhere, open Backup there and
+                create a recovery backup before signing out.
+              </p>
+            )}
+            <p className="text-sm">
+              Have an offline recovery file? Use its code as the password for a separate local copy.
+            </p>
+            <Button
+              disabled={busy}
+              onClick={() => {
+                setMode("restore");
+                setNotice("");
+                setSent("");
+                setError("");
+              }}
+            >
+              Use recovery file
+            </Button>
+          </>
         )}
         {mode === "link" && (
           <>
@@ -258,127 +283,133 @@ export function Workspace({ children }: { children: ReactNode }) {
             </FormRow>
           </>
         )}
-        {hasLegacy() && (
-          <p role="alert">
-            Previous unencrypted data exists. Its owner should select “Protect previous local data” before
-            sharing this browser.
-          </p>
-        )}
-        {mode === "restore" && <Input type="file" required name="file" aria-label="Encrypted backup" />}
-        <FormRow label="Email address" htmlFor="name">
-          <Input
-            required
-            name="name"
-            id="name"
-            autoComplete="username"
-            readOnly={!!sent || busy}
-            inputMode="email"
-            autoCapitalize="none"
-            type={mode === "open" ? "text" : "email"}
-            placeholder="you@example.com"
-          />
-        </FormRow>
-        {notice && (
-          <p className="text-sm" role="status">
-            {notice}
-          </p>
-        )}
-        {sent && (
+        {(mode !== "reset" || available) && (
           <>
-            <CodeField />
-            <div className="flex gap-4 text-sm">
-              <button type="button" className="underline" disabled={busy} onClick={() => send(sent)}>
-                Resend code
-              </button>
-              <button
-                type="button"
-                className="underline"
-                disabled={busy}
-                onClick={() => {
-                  setSent("");
-                  setError("");
-                  setNotice("");
-                }}
-              >
-                Change email
-              </button>
-            </div>
+            {hasLegacy() && (
+              <p role="alert">
+                Previous unencrypted data exists. Its owner should select “Protect previous local data” before
+                sharing this browser.
+              </p>
+            )}
+            {mode === "restore" && (
+              <>
+                <p className="text-sm">
+                  Choose a new local email identifier and enter the original backup password or the recovery
+                  file’s code. This creates a local copy.
+                </p>
+                <Input type="file" required name="file" aria-label="Encrypted backup" />
+              </>
+            )}
+            <FormRow label="Email address" htmlFor="name">
+              <Input
+                required
+                name="name"
+                id="name"
+                autoComplete="username"
+                readOnly={!!sent || busy}
+                inputMode="email"
+                autoCapitalize="none"
+                type={mode === "open" ? "text" : "email"}
+                placeholder="you@example.com"
+              />
+            </FormRow>
+            {notice && (
+              <p className="text-sm" role="status">
+                {notice}
+              </p>
+            )}
+            {sent && (
+              <>
+                <CodeField />
+                <div className="flex gap-4 text-sm">
+                  <button type="button" className="underline" disabled={busy} onClick={() => send(sent)}>
+                    Resend code
+                  </button>
+                  <button
+                    type="button"
+                    className="underline"
+                    disabled={busy}
+                    onClick={() => {
+                      setSent("");
+                      setError("");
+                      setNotice("");
+                    }}
+                  >
+                    Change email
+                  </button>
+                </div>
+              </>
+            )}
+            {!asking && (
+              <FormRow label={mode === "reset" ? "New password" : "Password"} htmlFor="password">
+                <Input
+                  required
+                  name="password"
+                  id="password"
+                  type="password"
+                  minLength={12}
+                  autoComplete={creating ? "new-password" : "current-password"}
+                  placeholder="At least 12 characters"
+                />
+              </FormRow>
+            )}
+            {!asking && creating && (
+              <FormRow label="Confirm password" htmlFor="confirm">
+                <Input
+                  required
+                  name="confirm"
+                  id="confirm"
+                  type="password"
+                  autoComplete={creating ? "new-password" : "current-password"}
+                />
+              </FormRow>
+            )}
+            {hosted && mode === "create" && (
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={syncNew}
+                  onChange={(e) => {
+                    setSyncNew(e.target.checked);
+                    setSent("");
+                    setNotice("");
+                    setError("");
+                  }}
+                  name="sync"
+                />{" "}
+                Sync across devices
+              </label>
+            )}
+            <p className="text-sm text-[var(--muted)]">
+              {mode === "open"
+                ? "Sign in with your email or use an older profile name on the original device."
+                : mode === "reset"
+                  ? ""
+                  : verify
+                    ? "Quill will send a code via Descope. Verification lets Quill’s server unlock synced work during password recovery."
+                    : hosted && (mode === "link" || (mode === "create" && syncNew))
+                      ? "Email recovery isn’t available right now. Keep your password and backups safe."
+                      : "Saved only in this browser. Local profiles can’t use email recovery."}
+            </p>
+            {error && (
+              <p role="alert" className="text-[var(--color-danger-text)]">
+                {error}
+              </p>
+            )}
+            <Button variant="primary" type="submit" disabled={busy}>
+              {busy
+                ? "Please wait…"
+                : asking
+                  ? "Send verification code"
+                  : mode === "reset"
+                    ? "Reset password"
+                    : labels[mode]}
+            </Button>
           </>
         )}
-        {!asking && (
-          <FormRow label={mode === "reset" ? "New password" : "Password"} htmlFor="password">
-            <Input
-              required
-              name="password"
-              id="password"
-              type="password"
-              minLength={12}
-              autoComplete={creating ? "new-password" : "current-password"}
-              placeholder="At least 12 characters"
-            />
-          </FormRow>
-        )}
-        {!asking && creating && (
-          <FormRow label="Confirm password" htmlFor="confirm">
-            <Input
-              required
-              name="confirm"
-              id="confirm"
-              type="password"
-              autoComplete={creating ? "new-password" : "current-password"}
-            />
-          </FormRow>
-        )}
-        {hosted && mode === "create" && (
-          <label>
-            <input
-              type="checkbox"
-              disabled={busy}
-              checked={syncNew}
-              onChange={(e) => {
-                setSyncNew(e.target.checked);
-                setSent("");
-                setNotice("");
-                setError("");
-              }}
-              name="sync"
-            />{" "}
-            Sync across devices
-          </label>
-        )}
-        <p className="text-sm text-[var(--muted)]">
-          {mode === "open"
-            ? "Sign in with your email or use an older profile name on the original device."
-            : mode === "reset"
-              ? ""
-              : verify
-                ? "Quill will send a code via Descope. Verification lets Quill’s server unlock synced work during password recovery."
-                : hosted && (mode === "link" || (mode === "create" && syncNew))
-                  ? "Email recovery isn’t available right now. Keep your password and backups safe."
-                  : "Saved only in this browser. Local profiles can’t use email recovery."}
-        </p>
-        {error && (
-          <p role="alert" className="text-[var(--color-danger-text)]">
-            {error}
-          </p>
-        )}
-        <Button variant="primary" type="submit" disabled={busy}>
-          {busy
-            ? "Please wait…"
-            : asking
-              ? "Send verification code"
-              : mode === "reset"
-                ? "Reset password"
-                : labels[mode]}
-        </Button>
         {(mode === "open"
-          ? [
-              ...(available ? ["reset"] : []),
-              "create",
-              "restore",
-              ...(hosted ? ["link"] : []),
-              ...(hasLegacy() ? ["migrate"] : []),
-            ]
+          ? ["reset", "create", "restore", ...(hosted ? ["link"] : []), ...(hasLegacy() ? ["migrate"] : [])]
           : ["open"]
         ).map((key) => (
           <Button

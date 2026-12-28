@@ -1,12 +1,18 @@
-import { backupContents } from "./workspace";
+import { backupContents, recoveryContents } from "./workspace";
 import { appStateSchema } from "@/types/schema";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/store/useToastStore";
 
 export async function exportJSON() {
+  await downloadBackup();
+}
+export async function exportRecovery(code: string) {
+  await downloadBackup(code);
+}
+async function downloadBackup(code?: string) {
   let payload: string;
   try {
-    payload = await backupContents();
+    payload = code ? await recoveryContents(code) : await backupContents();
   } catch {
     toast("Could not encrypt this backup. Please try again.", "error");
     return;
@@ -15,7 +21,7 @@ export async function exportJSON() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `quill-backup_${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `quill-${code ? "recovery" : "backup"}_${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   a.remove();
