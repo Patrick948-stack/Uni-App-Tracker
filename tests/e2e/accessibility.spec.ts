@@ -24,7 +24,7 @@ test("major screens meet automated WCAG A and AA checks", async ({ page }) => {
     "Guided Research",
     "Tasks",
     "Essays",
-    "Tracking",
+    "Tracking", "History",
     "Planner",
     "Backup",
   ]) {

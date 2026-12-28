@@ -147,6 +147,8 @@ export interface DailySnapshot {
 }
 
 export interface AppMeta {
+  revisions?:import("./schema").Revision[];
+  workDays?:string[];
   progress?: { date: string; done: number; total: number }[];
   version: number;
   createdAt: string;

@@ -25,6 +25,7 @@ const PlannerPage = lazy(() => import("@/pages/PlannerPage"));
 const TasksPage = lazy(() => import("@/pages/TasksPage").then((m) => ({ default: m.TasksPage })));
 const EssaysPage = lazy(() => import("@/pages/EssaysPage").then((m) => ({ default: m.EssaysPage })));
 const TrackingPage = lazy(() => import("@/pages/TrackingPage").then((m) => ({ default: m.TrackingPage })));
+const HistoryPage=lazy(()=>import("@/pages/HistoryPage"));
 const StoragePage = lazy(() => import("@/pages/StoragePage").then((m) => ({ default: m.StoragePage })));
 
 function App() {
@@ -56,6 +57,7 @@ function App() {
             <Route path="tasks" element={<TasksPage />} />
             <Route path="essays" element={<EssaysPage />} />
             <Route path="tracking" element={<TrackingPage />} />
+            <Route path="history" element={<HistoryPage/>}/>
             <Route path="storage" element={<StoragePage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>

@@ -1,6 +1,7 @@
 import { cleanEssay } from "@/lib/richText";
 import { Bold, Heading2, Italic, List, ListOrdered, Trash2, Underline } from "lucide-react";
 import { createPortal } from "react-dom";
+import { Link } from "react-router-dom";
 import { saveLabel, useSaveState } from "@/lib/workspace";
 import { useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
@@ -95,6 +96,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
 
   function restoreSnapshot(bodyHtml: string) {
     if (!essay) return;
+    snapshot();
     if (editorRef.current) editorRef.current.innerHTML = cleanEssay(bodyHtml);
     updateCounts();
     updateEssay(essay.id, { bodyHtml, lastEdited: new Date().toISOString() });
@@ -211,6 +213,14 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
 
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-[var(--muted)]">{saveState}</span>
+            {essay && (
+              <Link
+                className="text-sm font-semibold underline"
+                to={"/history?essay=" + encodeURIComponent(essay.id)}
+              >
+                Version history
+              </Link>
+            )}
             <Button size="sm" onClick={snapshot}>
               Save snapshot
             </Button>
@@ -240,7 +250,13 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
                   key={snap.id}
                   className="flex items-center justify-between gap-2.5 rounded-2xl border border-[color-mix(in_srgb,var(--glass-border)_70%,transparent)] bg-[color-mix(in_srgb,var(--glass-bg-2)_70%,transparent)] px-3 py-2"
                 >
-                  <span className="text-[0.85rem]">{snap.title}</span>
+                  <details className="min-w-0 text-sm">
+                    <summary className="cursor-pointer">{snap.title}</summary>
+                    <div
+                      className="break-words py-2"
+                      dangerouslySetInnerHTML={{ __html: cleanEssay(snap.bodyHtml) }}
+                    />
+                  </details>
                   <Button size="sm" onClick={() => restoreSnapshot(snap.bodyHtml)}>
                     Restore
                   </Button>
@@ -274,7 +290,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
         }
       >
         <p className="text-[var(--muted)]">
-          {essay ? `"${essay.title}" and its content will be removed permanently.` : ""}
+          {essay ? `"${essay.title}" will be removed. History may retain earlier versions.` : ""}
         </p>
       </Modal>
     </div>

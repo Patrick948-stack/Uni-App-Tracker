@@ -314,8 +314,7 @@ export function SchoolProfilePanel({ university, onClose }: { university: Univer
         }
       >
         <p className="text-[var(--muted)]">
-          This permanently removes {applicationLabel(university)} along with its tasks and essays. This can't
-          be undone.
+          This removes {applicationLabel(university)} along with its tasks and essays. History may retain earlier versions.
         </p>
       </Modal>
     </motion.section>

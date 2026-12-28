@@ -1,3 +1,4 @@
+import { trackChanges } from "@/lib/history";
 import { create } from "zustand";
 
 import { uid } from "@/lib/id";
@@ -90,7 +91,14 @@ export const useAppStore = create<AppStore>()((set, get) => ({
 
   hasData: () => {
     const s = get();
-    return s.universities.length > 0 || s.tasks.length > 0 || s.essays.length > 0;
+    return (
+      !!s.meta.revisions?.length ||
+      s.storyVault.length > 0 ||
+      s.reusableBlocks.length > 0 ||
+      s.universities.length > 0 ||
+      s.tasks.length > 0 ||
+      s.essays.length > 0
+    );
   },
 
   setTheme: (theme) => set((s) => ({ meta: { ...s.meta, theme } })),
@@ -292,7 +300,11 @@ export const useAppStore = create<AppStore>()((set, get) => ({
         ...state.dailySnapshots.filter((d) => d.contents).slice(-2),
         {
           id: uid(),
-          contents: JSON.stringify({ ...state, dailySnapshots: [] }),
+          contents: JSON.stringify({
+            ...state,
+            meta: { ...state.meta, revisions: undefined },
+            dailySnapshots: [],
+          }),
           title: `Daily snapshot • ${today}`,
           createdAt: new Date().toISOString(),
         },
@@ -300,3 +312,9 @@ export const useAppStore = create<AppStore>()((set, get) => ({
     }));
   },
 }));
+
+// Run before the persistence subscriber so the edit and its history are saved together.
+useAppStore.subscribe((state, previous) => {
+  const meta = trackChanges(state, previous);
+  if (meta) useAppStore.setState({ meta });
+});

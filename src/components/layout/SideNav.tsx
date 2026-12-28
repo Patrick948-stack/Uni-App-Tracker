@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  CalendarDays,
+  History, CalendarDays,
   BookMarked,
   Compass,
   GraduationCap,
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { label: "Tasks", to: "/tasks", icon: ListChecks },
   { to: "/essays", label: "Essays", icon: PenLine },
   { to: "/tracking", label: "Tracking", icon: BookMarked },
+  { to: "/history",label:"History",icon:History },
   { to: "/storage", label: "Backup", icon: Save },
 ];
 

@@ -179,7 +179,7 @@ export function TasksPage() {
         }
       >
         <p className="text-[var(--muted)]">
-          {deleteTarget ? `"${deleteTarget.title}" will be removed permanently.` : ""}
+          {deleteTarget ? `"${deleteTarget.title}" will be removed. History may retain earlier versions.` : ""}
         </p>
       </Modal>
     </div>

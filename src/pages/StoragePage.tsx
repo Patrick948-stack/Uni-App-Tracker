@@ -92,7 +92,20 @@ export function StoragePage() {
                   return;
                 try {
                   const data = JSON.parse(copy.contents!);
-                  if (!useAppStore.getState().importState({ ...data, dailySnapshots: copies })) throw Error();
+                  if (
+                    !useAppStore
+                      .getState()
+                      .importState({
+                        ...data,
+                        meta: {
+                          ...data.meta,
+                          workDays: useAppStore.getState().meta.workDays,
+                          revisions: useAppStore.getState().meta.revisions,
+                        },
+                        dailySnapshots: copies,
+                      })
+                  )
+                    throw Error();
                   toast("Recovery copy restored.", "success");
                 } catch {
                   toast("Invalid recovery copy.", "error");

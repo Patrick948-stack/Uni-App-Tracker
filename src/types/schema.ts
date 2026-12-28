@@ -138,7 +138,19 @@ const dailySnapshotSchema = z.object({
   createdAt: z.string(),
 });
 
+const versionSchema = z.object({
+  kind: z.enum(["universities", "essays", "tasks", "storyVault", "reusableBlocks"]),
+  id: z.string(),
+  label: z.string(),
+  date: z.iso.date(),
+  at: z.iso.datetime(),
+  before: z.string().optional(),
+  after: z.string().optional(),
+});
+export type Revision = z.infer<typeof versionSchema>;
 const appMetaSchema = z.object({
+  revisions: z.array(versionSchema).max(100).optional(),
+  workDays: z.array(z.iso.date()).optional(),
   progress: z
     .array(
       z.object({
