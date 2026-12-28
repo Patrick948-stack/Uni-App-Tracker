@@ -54,7 +54,7 @@ test("two graduate programs at one university retain separate work through backu
   await expect(page.getByText("Prof. Lin")).toHaveCount(0);
   await button("Compare costs").click();
   await page.getByLabel("Annual stipend").fill("20000");
-  await button("Lock").click();
+  await button("Sign out").click();
   await login(page, "graduate");
   await page.getByLabel("Planner school").selectOption({ label: phd });
   await expect(page.getByText("Dated items (3)")).toBeVisible();
@@ -63,7 +63,7 @@ test("two graduate programs at one university retain separate work through backu
   await button("Download encrypted backup").click();
   const other = await context.newPage();
   await other.goto("/");
-  await other.getByLabel("Workspace action").selectOption("restore");
+  await other.getByRole("button",{name:"Restore backup"}).click();
   await other.locator("input[type=file]").setInputFiles(await (await file).path());
   await login(other, "graduate-copy");
   await other.getByRole("link", { name: "Essays" }).click();

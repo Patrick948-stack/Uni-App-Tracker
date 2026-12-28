@@ -4,7 +4,7 @@ import { useSearchStore } from "@/store/useSearchStore";
 import { useUIStore } from "@/store/useUIStore";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Button } from "@/components/ui/Button";
-import { lock, useSaveState } from "@/lib/workspace";
+import { lock, saveLabel, useSaveState } from "@/lib/workspace";
 import { Brand } from "@/screens/Workspace";
 
 export function TopBar() {
@@ -12,7 +12,7 @@ export function TopBar() {
   const setQuery = useSearchStore((s) => s.setQuery);
   const setCommandPaletteOpen = useUIStore((s) => s.setCommandPaletteOpen);
   const [local, setLocal] = useState(query);
-  const status = useSaveState(s => s.status);
+  const status = useSaveState(saveLabel);
 
   useEffect(() => {
     const t = setTimeout(() => setQuery(local), 120);
@@ -62,7 +62,7 @@ export function TopBar() {
 
         <ThemeToggle compact />
 
-        <Button onClick={lock}>Lock</Button>
+        <Button onClick={lock}>Sign out</Button>
       </div>
     </header>
   );

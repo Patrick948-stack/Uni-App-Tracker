@@ -1,8 +1,9 @@
+import { hosted } from "@/lib/cloud";
 import { useEffect, useState, type ReactNode } from "react";
-import { enter, hasLegacy, lock, retrySave, useSaveState } from "@/lib/workspace";
+import { enter, hasLegacy, lock, retrySync, retrySave, useSaveState } from "@/lib/workspace";
 import { exportJSON } from "@/lib/backup";
 import { Button } from "@/components/ui/Button";
-import { Input, FormRow, Select } from "@/components/ui/Field";
+import { Input, FormRow } from "@/components/ui/Field";
 
 export function Brand() {
   return (
@@ -18,6 +19,7 @@ export function Workspace({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Parameters<typeof enter>[2]>("open");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const sync = useSaveState((s) => s.sync);
   const status = useSaveState((s) => s.status);
   useEffect(() => {
     if (!open) return;
@@ -59,10 +61,35 @@ export function Workspace({ children }: { children: ReactNode }) {
             </button>
           </div>
         )}
+        {sync && sync !== "Synced" && sync !== "Syncing…" && (
+          <div role="alert" className="sticky top-0 z-50 bg-amber-100 p-3 text-center text-sm text-amber-950">
+            {sync === "Newer version" ? (
+              "Another device saved first. Sign out and back in to load the latest version. Any unsynced edits will be kept separately on this device."
+            ) : sync === "Offline" ? (
+              <>
+                Sync paused. Changes stay on this device.{" "}
+                <button className="underline" onClick={retrySync}>
+                  Retry sync
+                </button>
+              </>
+            ) : sync === "Sync limit" ? (
+              "Sync limit reached. Download a backup and reduce stored history."
+            ) : (
+              "Sign out and back in when online to resume sync."
+            )}
+          </div>
+        )}
         {children}
       </>
     );
 
+  const labels = {
+    create: "Sign up",
+    open: "Sign in",
+    restore: "Restore backup",
+    migrate: "Protect previous local data",
+    link: "Sync an existing profile",
+  };
   const creating = mode === "create" || mode === "migrate";
   return (
     <main className="mx-auto grid min-h-screen max-w-5xl items-center gap-8 px-6 py-10 md:grid-cols-2 md:gap-16">
@@ -77,7 +104,7 @@ export function Workspace({ children }: { children: ReactNode }) {
           Plan college and graduate applications. Track deadlines, compare offers and pick up your essays
           where you left off.
         </p>
-        <p className="mt-5 text-sm text-[var(--muted)]">Free and open source · No account required</p>
+        <p className="mt-5 text-sm text-[var(--muted)]">Free and open source · Private by design</p>
       </div>
       <form
         className="glass-surface grid gap-4 rounded-2xl p-6 sm:p-8"
@@ -88,18 +115,20 @@ export function Workspace({ children }: { children: ReactNode }) {
           setError("");
           try {
             if (creating && data.get("password") !== data.get("confirm"))
-              throw Error("Passphrases must match.");
+              throw Error("Passwords must match.");
             await enter(
               String(data.get("name")),
               String(data.get("password")),
               mode,
               data.get("file") as File,
+              data.has("sync"),
+              String(data.get("old") ?? ""),
             );
             setOpen(true);
           } catch (e) {
             setError(
               e instanceof DOMException || e instanceof SyntaxError
-                ? "Could not open workspace. Check the passphrase, file and browser storage."
+                ? "Could not open workspace. Check the password, file and browser storage."
                 : e instanceof Error
                   ? e.message
                   : "Could not open workspace.",
@@ -109,21 +138,18 @@ export function Workspace({ children }: { children: ReactNode }) {
           }
         }}
       >
-        <h2 className="text-xl font-bold">Private workspace</h2>
-        <Select
-          aria-label="Workspace action"
-          disabled={busy}
-          value={mode}
-          onChange={(e) => {
-            setMode(e.target.value as typeof mode);
-            setError("");
-          }}
-        >
-          <option value="open">Unlock workspace</option>
-          <option value="create">Create workspace</option>
-          <option value="restore">Restore encrypted backup</option>
-          {hasLegacy() && <option value="migrate">Protect previous local data</option>}
-        </Select>
+        <h2 className="text-xl font-bold">{labels[mode]}</h2>
+        {mode === "link" && (
+          <>
+            <p>
+              Copy this device’s saved work to a new email account using the same password. Close any other
+              Quill tabs first.
+            </p>
+            <FormRow label="Existing profile name" htmlFor="old">
+              <Input id="old" name="old" required />
+            </FormRow>
+          </>
+        )}
         {hasLegacy() && (
           <p role="alert">
             Previous unencrypted data exists. Its owner should select “Protect previous local data” before
@@ -131,34 +157,55 @@ export function Workspace({ children }: { children: ReactNode }) {
           </p>
         )}
         {mode === "restore" && <Input type="file" required name="file" aria-label="Encrypted backup" />}
-        <FormRow label="Workspace name" htmlFor="name">
+        <FormRow label="Email address" htmlFor="name">
           <Input
             required
             name="name"
             id="name"
-            autoComplete="off"
-            placeholder="Use a nickname, visible on this device"
+            autoComplete="username"
+            inputMode="email"
+            autoCapitalize="none"
+            type={mode === "open" ? "text" : "email"}
+            placeholder="you@example.com"
           />
         </FormRow>
-        <FormRow label="Passphrase" htmlFor="password">
+        <FormRow label="Password" htmlFor="password">
           <Input
             required
             name="password"
             id="password"
             type="password"
             minLength={12}
-            autoComplete="off"
+            autoComplete={creating ? "new-password" : "current-password"}
             placeholder="At least 12 characters"
           />
         </FormRow>
         {creating && (
-          <FormRow label="Repeat passphrase" htmlFor="confirm">
-            <Input required name="confirm" id="confirm" type="password" autoComplete="off" />
+          <FormRow label="Confirm password" htmlFor="confirm">
+            <Input
+              required
+              name="confirm"
+              id="confirm"
+              type="password"
+              autoComplete={creating ? "new-password" : "current-password"}
+            />
           </FormRow>
         )}
+        {hosted && mode === "create" && (
+          <label>
+            <input type="checkbox" defaultChecked name="sync" /> Sync across devices
+          </label>
+        )}
         <p className="text-sm text-[var(--muted)]">
-          Work is encrypted in this browser. Keep your passphrase and download backups. There’s no password
-          reset or cloud sync.
+          {mode === "open"
+            ? "Older profiles can use their original name on this device. "
+            : hosted && (mode === "create" || mode === "link")
+              ? "Email is your sign-in ID. No verification email is sent. "
+              : "Saved only in this browser. "}
+          {hosted && mode === "open"
+            ? "Sign in with the same email and password to access synced work. "
+            : ""}
+          Keep your password safe. Your drafts are encrypted and passwords can’t be reset.
         </p>
         {error && (
           <p role="alert" className="text-[var(--color-danger-text)]">
@@ -166,25 +213,24 @@ export function Workspace({ children }: { children: ReactNode }) {
           </p>
         )}
         <Button variant="primary" type="submit" disabled={busy}>
-          {busy
-            ? "Working…"
-            : creating
-              ? "Create workspace"
-              : mode === "restore"
-                ? "Restore workspace"
-                : "Unlock"}
+          {busy ? "Please wait…" : labels[mode]}
         </Button>
-        {mode === "open" && (
+        {(mode === "open"
+          ? ["create", "restore", ...(hosted ? ["link"] : []), ...(hasLegacy() ? ["migrate"] : [])]
+          : ["open"]
+        ).map((key) => (
           <Button
+            key={key}
+            variant={key === "create" || key === "open" ? "glass" : "ghost"}
             disabled={busy}
             onClick={() => {
-              setMode("create");
+              setMode(key as typeof mode);
               setError("");
             }}
           >
-            Create workspace
+            {labels[key as typeof mode]}
           </Button>
-        )}
+        ))}
       </form>
     </main>
   );

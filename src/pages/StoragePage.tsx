@@ -19,7 +19,7 @@ export function StoragePage() {
       <div className="grid gap-1.5">
         <h1 className="text-[1.25rem] font-bold tracking-tight">Backup & Storage</h1>
         <p className="text-[var(--muted)]">
-          Restore encrypted backups from the lock screen under a new workspace name.
+          Restore encrypted backups from Sign in using a different email address for a separate local copy.
         </p>
       </div>
 
@@ -27,7 +27,7 @@ export function StoragePage() {
         <GlassCard>
           <h2 className="text-[1.05rem] font-bold">Backup</h2>
           <p className="mt-1 text-[var(--muted)]">
-            Downloads include all drafts. Keep the passphrase separately. Only use legacy import for older,
+            Downloads include all drafts. Keep the password separately. Only use legacy import for older,
             unencrypted JSON files.
           </p>
           <div className="mt-3 flex flex-wrap gap-2.5">
@@ -74,7 +74,7 @@ export function StoragePage() {
           />
         </div>
         <p className="mt-2.5 text-[0.85rem] text-[var(--tiny)]">
-          Save a copy when enabled and on the first unlock each day (UTC). The last three copies stay inside
+          Save a copy when enabled and on the first sign-in each day (UTC). The last three copies stay inside
           this workspace, including older drafts you may have deleted. Download a separate encrypted backup
           before clearing browser data.
         </p>
@@ -107,7 +107,7 @@ export function StoragePage() {
           <Button
             className="mt-3"
             onClick={() => {
-              if (confirm("Delete all local recovery copies?")) useAppStore.setState({ dailySnapshots: [] });
+              if (confirm("Delete all recovery copies?")) useAppStore.setState({ dailySnapshots: [] });
             }}
           >
             Clear recovery copies
@@ -136,7 +136,7 @@ export function StoragePage() {
         }
       >
         <p className="text-[var(--muted)]">
-          This will permanently clear your local data for this workspace, including local recovery copies.
+          This will clear this profile, including recovery copies, on all synced devices.
         </p>
       </Modal>
     </div>

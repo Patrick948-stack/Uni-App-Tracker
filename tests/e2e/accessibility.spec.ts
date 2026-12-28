@@ -15,7 +15,7 @@ test("major screens meet automated WCAG A and AA checks", async ({ page }) => {
       );
   };
   await page.goto("/");
-  await page.getByLabel("Workspace name").waitFor();
+  await page.getByLabel("Email address").waitFor();
   await scan("Unlock");
   await seedApp(page);
   for (const name of [

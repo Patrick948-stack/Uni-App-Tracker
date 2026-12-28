@@ -41,7 +41,7 @@ test("validate, cancel, sanitize and restore a backup", async ({ page }) => {
   page.once("dialog", (d) => d.accept());
   await upload(copy);
   await expect(page.getByText("Import complete.")).toBeVisible();
-  await page.getByRole("button", { name: "Lock", exact: true }).click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await login(page);
   await page.getByRole("link", { name: "Essays" }).click();
   await expect(page.locator("#richEditor")).toHaveJSProperty("innerHTML", "<b>Hello</b>");
@@ -54,7 +54,7 @@ test("independent encrypted drafts survive lock and backup transfer", async ({ p
     await tab.getByRole("link", { name: "Essays" }).click();
     await tab.locator("#richEditor").fill(tab === page ? "Private hedgehog" : "Other otter");
   }
-  await page.getByRole("button", { name: "Lock", exact: true }).click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page.locator("#password")).toBeVisible();
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(/hedgehog|otter/);
   await login(page, "student", false, "incorrect-password");
@@ -70,7 +70,7 @@ test("independent encrypted drafts survive lock and backup transfer", async ({ p
   await third.goto("/");
   await login(third);
   await expect(third.getByRole("alert")).toContainText("another tab");
-  await third.getByLabel("Workspace action").selectOption("restore");
+  await third.getByRole("button",{name:"Restore backup"}).click();
   await third.locator("input[type=file]").setInputFiles(file);
   await login(third, "copy", false, pass);
   await third.getByRole("link", { name: "Essays" }).click();
@@ -109,7 +109,7 @@ test("storage failure shows a retry and permits an emergency encrypted download"
   expect((await download).suggestedFilename()).toMatch(/quill/);
   await page.getByText("Retry save").click();
   await expect(page.getByText("Changes unsaved.", { exact: false })).toHaveCount(0);
-  await page.getByRole("button", { name: "Lock", exact: true }).click();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await login(page);
   await expect(page.locator("#richEditor")).toHaveText("Last revision");
 });
@@ -153,7 +153,7 @@ test("old device data is protected only after a successful migration", async ({ 
     ),
   );
   await page.reload();
-  await page.getByLabel("Workspace action").selectOption("migrate");
+  await page.getByRole("button",{name:"Protect previous local data"}).click();
   await page.locator("#confirm").fill(pass);
   await login(page);
   await expect(page.getByText("Original task")).toBeVisible();

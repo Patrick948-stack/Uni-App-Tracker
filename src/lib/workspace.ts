@@ -1,3 +1,13 @@
+import {
+  accountId,
+  authenticate,
+  connect,
+  hosted,
+  SyncError,
+  type Session,
+  type SyncStatus,
+  type Cache,
+} from "./cloud";
 import { create } from "zustand";
 import { useAppStore } from "@/store/useAppStore";
 
@@ -5,8 +15,14 @@ const encoder = new TextEncoder();
 // Keep the original storage and file identifiers so early builds still open.
 const prefix = "admitleaf:1:";
 const legacy = "uah:v2";
-export const useSaveState = create<{ status: "Saving" | "Saved" | "Unsaved" }>(() => ({ status: "Saved" }));
+export const useSaveState = create<{ sync?: SyncStatus; status: "Saving" | "Saved" | "Unsaved" }>(() => ({
+  status: "Saved",
+}));
 
+export const saveLabel = (s: ReturnType<typeof useSaveState.getState>) =>
+  s.status === "Saved" ? (s.sync ?? s.status) : s.status;
+let connection: ReturnType<typeof connect> | undefined;
+export const retrySync = () => connection?.check();
 function encode(bytes: Uint8Array) {
   let result = "";
   for (let i = 0; i < bytes.length; i += 8192) result += String.fromCharCode(...bytes.subarray(i, i + 8192));
@@ -47,11 +63,13 @@ export async function lock() {
   await pending;
   if (
     useSaveState.getState().status !== "Saved" &&
-    !confirm("Some changes could not be saved. Lock and lose unsaved changes?")
+    !confirm("Some changes could not be saved. Sign out and lose unsaved changes?")
   )
     return;
+
   // Hide the unlocked DOM immediately, even if the reload takes time.
   document.body.hidden = true;
+  await connection?.flush();
   window.location.reload();
 }
 
@@ -66,11 +84,19 @@ export function hasLegacy() {
 export async function enter(
   name: string,
   password: string,
-  mode: "create" | "open" | "restore" | "migrate",
+  mode: "create" | "open" | "restore" | "migrate" | "link",
   file?: File,
+  sync = false,
+  oldName = "",
 ) {
   if (!navigator.locks || !crypto.subtle) throw Error("Use a modern browser over HTTPS or localhost.");
-  const id = prefix + name.trim().toLowerCase();
+  const email = name.trim().toLowerCase();
+  const storageId = async (value: string) =>
+    value.includes("@") && localStorage.getItem(prefix + value) === null
+      ? "quill:account:" + (await accountId(value))
+      : prefix + value;
+  const id = await storageId(email);
+  const source = await storageId(oldName.trim().toLowerCase());
   if (!name.trim()) throw Error("Enter a workspace name.");
   const backup = mode === "restore" ? await file?.text() : undefined;
   if (mode === "restore" && !backup) throw Error("Choose an encrypted backup.");
@@ -78,12 +104,28 @@ export async function enter(
   return new Promise<void>((resolve, reject) => {
     navigator.locks
       .request(id, { ifAvailable: true }, async (held) => {
-        if (!held) throw Error("This workspace is open in another tab. Lock it there first.");
+        if (!held) throw Error("This workspace is open in another tab. Sign out there first.");
         const current = localStorage.getItem(id);
-        if (mode !== "open" && current) throw Error("That name is in use. Choose another or unlock it.");
-        if (mode === "open" && !current) throw Error("Check your workspace name and passphrase.");
-        const record = JSON.parse(backup ?? current ?? "null");
-        if ((mode === "restore" || mode === "open") && record?.format !== "admitleaf-1")
+        if (mode !== "open" && current && !(mode === "link" && source === id))
+          throw Error("This profile already exists on this device. Sign in instead.");
+        const cached: Cache | null = JSON.parse(
+          (mode === "link" ? localStorage.getItem(source) : current) ?? "null",
+        );
+        let session: Session | undefined;
+        let record: Cache | null = backup ? JSON.parse(backup) : cached;
+        if (mode === "link" && (!cached || cached.cloud))
+          throw Error("Enter the name of a local profile on this device.");
+        if (mode === "open" && hosted && email.includes("@") && (!cached || cached.cloud)) {
+          try {
+            session = await authenticate(email, password);
+          } catch (e) {
+            if (!cached || !(e instanceof SyncError) || (e.code !== 0 && e.code < 500)) throw e;
+          }
+          if (session && !(cached?.cloud?.dirty && cached.cloud.version === session.version))
+            record = session.record;
+        }
+        if (mode === "open" && !record) throw Error("Check your email address and password on this device.");
+        if ((mode === "restore" || mode === "open" || mode === "link") && record?.format !== "admitleaf-1")
           throw Error("Choose a Quill encrypted backup.");
         const salt = record?.salt ?? encode(crypto.getRandomValues(new Uint8Array(16)));
         const key = await derive(password, salt);
@@ -114,10 +156,43 @@ export async function enter(
             data: encode(new Uint8Array(data)),
           });
         }
-        async function write() {
-          localStorage.setItem(id, await encrypt());
+        if (hosted && (mode === "link" || (mode === "create" && sync))) {
+          if (mode === "link" && source !== id && localStorage.getItem(source) !== JSON.stringify(cached))
+            throw Error("Close your other tab and try again.");
+          session = await authenticate(email, password, JSON.parse(await encrypt()));
+          record = session.record;
         }
-        if (!current) await write();
+        const notify = (sync: SyncStatus) => useSaveState.setState({ sync });
+        if (session && record) {
+          if (cached?.cloud?.dirty && cached.cloud.version !== session.version) {
+            const copy = "recovery-" + crypto.randomUUID().slice(0, 12);
+            localStorage.setItem(prefix + copy, JSON.stringify({ ...cached, cloud: undefined }));
+            alert(
+              "Another device saved changes first. Opening that version. To see your separate edits, sign in on this device with the name " +
+                copy +
+                " and the same password. Save this name.",
+            );
+          }
+          localStorage.setItem(
+            id,
+            JSON.stringify({
+              ...record,
+              cloud: { version: session.version, dirty: record === cached && !!cached.cloud?.dirty },
+            }),
+          );
+          connection = connect(id, session, notify);
+        } else if (cached?.cloud) notify("Sign in again");
+        else if (!current) localStorage.setItem(id, await encrypt());
+        async function write() {
+          const value = await encrypt();
+          if (connection) connection.write(JSON.parse(value));
+          else if (cached?.cloud)
+            localStorage.setItem(
+              id,
+              JSON.stringify({ ...JSON.parse(value), cloud: { ...cached.cloud, dirty: true } }),
+            );
+          else localStorage.setItem(id, value);
+        }
         if (mode === "migrate") localStorage.removeItem(legacy);
         encryptBackup = encrypt;
         retry = () => {
@@ -137,7 +212,7 @@ export async function enter(
           if (state.tasks !== previous.tasks) state.recordProgress();
           retry();
         });
-        useAppStore.getState().recordProgress();
+
         window.addEventListener("pagehide", () => {
           document.body.hidden = true;
         });

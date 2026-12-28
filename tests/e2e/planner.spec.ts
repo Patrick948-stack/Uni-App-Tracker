@@ -39,7 +39,7 @@ test("plan requests, compare offers and export filtered dates", async ({ page })
   await page.getByText("Spreadsheet exports").click();
   expect(await download(page, "Schools CSV")).toContain('"22500"');
   expect(await download(page, "Tasks CSV")).not.toContain("Find prompt");
-  await button("Lock").click();
+  await button("Sign out").click();
   await login(page);
   await expect(page.getByText("Dated items (5)")).toBeVisible();
   await button("Done").click();

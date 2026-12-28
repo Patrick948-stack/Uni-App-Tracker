@@ -1,7 +1,7 @@
 import { cleanEssay } from "@/lib/richText";
 import { Bold, Heading2, Italic, List, ListOrdered, Trash2, Underline } from "lucide-react";
 import { createPortal } from "react-dom";
-import { useSaveState } from "@/lib/workspace";
+import { saveLabel, useSaveState } from "@/lib/workspace";
 import { useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/store/useToastStore";
@@ -36,7 +36,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
   const [wordLimit, setWordLimit] = useState(essay?.wordLimit ? String(essay.wordLimit) : "");
   const [wordCount, setWordCount] = useState(0);
   const [charCount, setCharCount] = useState(0);
-  const saveState = useSaveState((s) => s.status);
+  const saveState = useSaveState(saveLabel);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   // Load the essay's saved content whenever the selected essay changes.

@@ -3,10 +3,10 @@ export const pass = "test-only-sample-passphrase";
 
 export async function login(page: Page, name = "student", create = false, password = pass) {
   if (create) {
-    await page.getByRole("button", { name: "Create workspace" }).click();
+    await page.getByRole("button", { name: "Sign up" }).click();
     await page.locator("#confirm").fill(password);
   }
-  await page.locator("#name").fill(name);
+  await page.locator("#name").fill(name+"@example.test");
   await page.locator("#password").fill(password);
   await page.locator("button[type=submit]").click();
 }

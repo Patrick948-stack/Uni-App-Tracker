@@ -12,10 +12,10 @@ const stamp = () => Math.round(performance.now());
 const password = "synthetic-benchmark-only";
 async function login(page, create = false) {
   if (create) {
-    await page.getByText("Create workspace").last().click();
+    await page.getByText("Sign up").last().click();
     await page.locator("#confirm").fill(password);
   }
-  await page.locator("#name").fill("test");
+  await page.locator("#name").fill("test@example.test");
   await page.locator("#password").fill(password);
   await page.locator("button[type=submit]").click();
   if (create) await page.getByText(/Skip/).click();

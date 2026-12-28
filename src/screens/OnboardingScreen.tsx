@@ -60,7 +60,7 @@ export function OnboardingScreen() {
     <div className="min-h-screen p-5">
       <header className="mx-auto mb-4 flex max-w-[980px] items-center justify-between gap-3.5">
         <Brand />
-        <Button onClick={lock}>Lock</Button>
+        <Button onClick={lock}>Sign out</Button>
         <ThemeToggle compact />
       </header>
 
