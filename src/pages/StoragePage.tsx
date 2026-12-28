@@ -9,6 +9,7 @@ import { Modal } from "@/components/ui/Modal";
 
 export function StoragePage() {
   const autoSnapshot = useAppStore((s) => s.meta.autoSnapshot);
+  const copies = useAppStore(s => s.dailySnapshots).filter(d => d.contents);
   const resetAll = useAppStore((s) => s.resetAll);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -44,7 +45,7 @@ export function StoragePage() {
 
         <GlassCard>
           <h2 className="text-[1.05rem] font-bold">Reset</h2>
-          <p className="mt-1 text-[var(--muted)]">Clears local storage for this app on this device.</p>
+          <p className="mt-1 text-[var(--muted)]">Clears this workspace and its recovery copies. Other workspaces are unaffected.</p>
           <Button variant="danger" className="mt-3" onClick={() => setConfirmOpen(true)}>
             Reset all data
           </Button>
@@ -59,14 +60,29 @@ export function StoragePage() {
             checked={autoSnapshot}
             onChange={(checked) => {
               useAppStore.setState((s) => ({ meta: { ...s.meta, autoSnapshot: checked } }));
+              if (checked) useAppStore.getState().maybeDailySnapshot();
               toast(checked ? "Daily auto-snapshot enabled." : "Daily auto-snapshot disabled.");
             }}
             label="Daily auto-snapshot"
           />
         </div>
         <p className="mt-2.5 text-[0.85rem] text-[var(--tiny)]">
-          If enabled, the app records a daily backup marker in local storage.
+          Save a copy when enabled and on the first unlock each day (UTC). The last three copies stay inside this workspace, including older drafts you may have deleted. Download a separate encrypted backup before clearing browser data.
         </p>
+        {copies.map(copy => <div key={copy.id} className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <time>{new Date(copy.createdAt).toLocaleString()}</time>
+          <Button size="sm" onClick={() => {
+            if (!confirm("Replace current work with this copy? Download a backup first to preserve recent edits.")) return;
+            try {
+              const data = JSON.parse(copy.contents!);
+              if (!useAppStore.getState().importState({...data,dailySnapshots:copies})) throw Error();
+              toast("Recovery copy restored.", "success");
+            } catch { toast("Invalid recovery copy.", "error"); }
+          }}>Restore copy</Button>
+        </div>)}
+        {copies.length > 0 && <Button className="mt-3" onClick={() => {
+          if (confirm("Delete all local recovery copies?")) useAppStore.setState({dailySnapshots:[]});
+        }}>Clear recovery copies</Button>}
       </GlassCard>
 
       <Modal
@@ -90,7 +106,7 @@ export function StoragePage() {
         }
       >
         <p className="text-[var(--muted)]">
-          This will permanently clear your local data for this app on this device.
+          This will permanently clear your local data for this workspace, including local recovery copies.
         </p>
       </Modal>
     </div>

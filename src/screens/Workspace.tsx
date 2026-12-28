@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { enter, hasLegacy, lock, retrySave, useSaveState } from "@/lib/workspace";
+import { exportJSON } from "@/lib/backup";
 import { Button } from "@/components/ui/Button";
 import { Input, FormRow, Select } from "@/components/ui/Field";
 
@@ -35,8 +36,8 @@ export function Workspace({children}: {children: ReactNode}) {
   }, [open]);
 
   if (open) return <>
-    {status === "Unsaved" && <div role="alert" className="fixed top-0 inset-x-0 z-[100] bg-red-800 p-3 text-center text-white">
-      Changes unsaved. Free browser storage before closing. <button className="underline" onClick={retrySave}>Retry save</button>
+    {status === "Unsaved" && <div role="alert" className="sticky top-0 z-[100] bg-red-800 p-3 text-center text-white">
+      Changes unsaved. Free browser storage before closing. <button className="underline" onClick={retrySave}>Retry save</button> · <button className="underline" onClick={exportJSON}>Download encrypted backup</button>
     </div>}
     {children}
   </>;

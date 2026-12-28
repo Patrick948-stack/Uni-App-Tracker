@@ -10,11 +10,13 @@ import type { EssayStatus } from "@/types";
 export function AddEssayModal({
   open,
   onClose,
+  onCreated,
   universityId,
 }: {
   open: boolean;
   onClose: () => void;
   universityId: string;
+  onCreated: (id:string) => void;
 }) {
   const addEssay = useAppStore((s) => s.addEssay);
 
@@ -35,15 +37,15 @@ export function AddEssayModal({
       toast("Essay title is required.");
       return;
     }
-    addEssay(
-      makeEssay({
+    const draft = makeEssay({
         universityId,
         title: title.trim(),
         prompt,
         wordLimit: parseInt(wordLimit, 10) || 0,
         status,
-      }),
-    );
+      });
+    addEssay(draft);
+    onCreated(draft.id);
     toast("Essay added.", "success");
     reset();
     onClose();
@@ -64,6 +66,20 @@ export function AddEssayModal({
       }
     >
       <div className="grid gap-3.5">
+        <Select aria-label="Essay starter" defaultValue="" onChange={e => {
+          const option = e.target.selectedOptions[0];
+          if (option.value && !prompt.trim()) {
+            if (!title.trim()) setTitle(option.text);
+            setPrompt(option.value);
+          }
+          e.target.value = "";
+        }} disabled={!!prompt.trim()}>
+          <option value="">Optional writing starter</option>
+          <option value="Which specific opportunity here connects to work you have already done? What would you contribute?">Why this college?</option>
+          <option value="Describe a moment you changed your mind. What did you do differently afterward?">A turning point</option>
+          <option value="Tell a story about a community you belong to. What did you learn from one person in it?">Community</option>
+          <option value="What have you built at your current school, and what specific next step motivates a transfer?">Transfer goals</option>
+        </Select>
         <FormRow label="Title" htmlFor="m_essay_title" required>
           <Input
             id="m_essay_title"

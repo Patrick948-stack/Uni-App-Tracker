@@ -1,6 +1,7 @@
 import { cleanEssay } from "@/lib/richText";
-import { Bold, Check, Heading2, Italic, List, ListOrdered, Loader2, Trash2, Underline } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { Bold, Heading2, Italic, List, ListOrdered, Trash2, Underline } from "lucide-react";
+import { createPortal } from "react-dom";
+import { useSaveState } from "@/lib/workspace";
 import { useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/store/useAppStore";
 import { toast } from "@/store/useToastStore";
@@ -10,7 +11,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input, Textarea } from "@/components/ui/Field";
 import type { Essay } from "@/types";
 
-type SaveState = "idle" | "saving" | "saved";
+
 
 const TOOLBAR: { icon: typeof Bold; cmd: string; value?: string; label: string }[] = [
   { icon: Bold, cmd: "bold", label: "Bold" },
@@ -37,7 +38,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
   const [wordLimit, setWordLimit] = useState(essay?.wordLimit ? String(essay.wordLimit) : "");
   const [wordCount, setWordCount] = useState(0);
   const [charCount, setCharCount] = useState(0);
-  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const saveState = useSaveState(s => s.status);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 
   // Load the essay's saved content whenever the selected essay changes.
@@ -70,7 +71,7 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
     if (text.trim().length === 0) status = "Not started";
     else if (status === "Not started") status = "Draft";
 
-    if (showToast) setSaveState("saving");
+
 
     updateEssay(essay.id, {
       prompt,
@@ -80,15 +81,6 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
       status,
     });
 
-    if (showToast) {
-      // A deliberately visible beat before "saved" — the save itself is
-      // instant (it's just an in-memory store write), but a save button
-      // that flickers state in under a frame reads as broken, not fast.
-      window.setTimeout(() => {
-        setSaveState("saved");
-        window.setTimeout(() => setSaveState("idle"), 1100);
-      }, 220);
-    }
   }
 
   function snapshot() {
@@ -214,51 +206,17 @@ export function EssayEditor({ essay, onDelete }: { essay: Essay | undefined; onD
             )}
           </div>
 
-          <div className="flex gap-2.5">
-            <Button size="sm" onClick={snapshot}>
-              Save snapshot
-            </Button>
-            <Button
-              variant="primary"
-              size="sm"
-              className="w-[92px] overflow-hidden"
-              disabled={saveState !== "idle"}
-              aria-label={saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : "Save"}
-              onClick={() => save(true)}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                {saveState === "idle" && (
-                  <motion.span key="idle" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.15 }}>
-                    Save
-                  </motion.span>
-                )}
-                {saveState === "saving" && (
-                  <motion.span
-                    key="saving"
-                    initial={{ opacity: 0, scale: 0.7 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 360 }}
-                    exit={{ opacity: 0, scale: 0.7 }}
-                    transition={{ rotate: { duration: 0.6, repeat: Infinity, ease: "linear" }, default: { duration: 0.15 } }}
-                  >
-                    <Loader2 size={16} />
-                  </motion.span>
-                )}
-                {saveState === "saved" && (
-                  <motion.span
-                    key="saved"
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.7 }}
-                    transition={{ duration: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
-                    className="flex items-center gap-1.5"
-                  >
-                    <Check size={16} /> Saved
-                  </motion.span>
-                )}
-              </AnimatePresence>
-            </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-[var(--muted)]">{saveState}</span>
+            <Button size="sm" onClick={snapshot}>Save snapshot</Button>
+            <Button size="sm" onClick={() => window.print()}>Print / PDF</Button>
+            <Button size="sm" variant="primary" onClick={() => save()}>Save</Button>
           </div>
         </div>
+        {essay && createPortal(<article id="print-essay">
+          <h1>{essay.title}</h1>
+          <div dangerouslySetInnerHTML={{__html:cleanEssay(essay.bodyHtml)}} />
+        </article>, document.body)}
 
         {essay && essaySnapshots.length > 0 && (
           <div className="grid gap-2">

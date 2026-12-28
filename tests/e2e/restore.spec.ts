@@ -56,3 +56,40 @@ test('independent encrypted drafts survive lock and backup transfer', async ({pa
   await third.getByRole('link',{name:'Essays'}).click();
   await expect(third.locator('#richEditor')).toHaveText('Private hedgehog');
 });
+
+test('daily copy restores prior work, even after a fast change',async ({page})=>{
+  await seedApp(page);
+  const link = (name:string) => page.getByRole('link',{name});
+  await link('Backup').click();
+  await page.getByText('Daily auto-snapshot',{exact:true}).click();
+  await link('Essays').click();
+  await page.locator('#richEditor').fill('Unwanted changes');
+  await link('Backup').click();
+  page.once('dialog',d=>d.accept());
+  await page.getByText('Restore copy').click();
+  await expect(page.getByText('Recovery copy restored.')).toBeVisible();
+  await link('Essays').click();
+  await expect(page.locator('#richEditor')).toContainText('excited');
+});
+
+test('storage failure shows a retry and permits an emergency encrypted download',async ({page})=>{
+  await seedApp(page);
+  await page.getByRole('link',{name:'Essays'}).click();
+  await page.evaluate(()=>{
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(){
+      Storage.prototype.setItem = original;
+      throw new DOMException('Quota exceeded','QuotaExceededError');
+    };
+  });
+  await page.locator('#richEditor').fill('Last revision');
+  await expect(page.getByRole('alert')).toContainText('unsaved');
+  const download = page.waitForEvent('download');
+  await page.getByRole('alert').getByText('Download encrypted backup').click();
+  expect((await download).suggestedFilename()).toMatch(/admitleaf/);
+  await page.getByText('Retry save').click();
+  await expect(page.getByText('Changes unsaved.',{exact:false})).toHaveCount(0);
+  await page.getByRole('button',{name:'Lock',exact:true}).click();
+  await login(page);
+  await expect(page.locator('#richEditor')).toHaveText('Last revision');
+});

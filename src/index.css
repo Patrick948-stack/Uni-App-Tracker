@@ -167,3 +167,15 @@ button[class*="shadow-"] { box-shadow: var(--shadow); }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+#print-essay { display: none; }
+@media print {
+  body:has(#print-essay) { background: white; color: black; height: auto; }
+  body:has(#print-essay) > :not(#print-essay) { display: none !important; }
+  #print-essay { display: block; font: 12pt/1.6 Georgia, serif; overflow-wrap: anywhere; }
+  #print-essay h1 { font-size: 18pt; font-weight: bold; margin-bottom: 1em; }
+  #print-essay h2 { font-weight: bold; }
+  #print-essay p { margin-bottom: 0.8em; }
+  #print-essay ul { list-style: disc inside; }
+  #print-essay ol { list-style: decimal inside; }
+}

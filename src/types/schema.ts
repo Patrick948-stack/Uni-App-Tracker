@@ -111,7 +111,7 @@ const essaySnapshotSchema = z.object({
   bodyHtml: z.string().transform(cleanEssay),
   createdAt: z.string(),
 });
-const dailySnapshotSchema = z.object({ id: z.string(), title: z.string(), createdAt: z.string() });
+const dailySnapshotSchema = z.object({ contents:z.string().optional(), id: z.string(), title: z.string(), createdAt: z.string() });
 
 const appMetaSchema = z.object({
   version: z.literal(2),

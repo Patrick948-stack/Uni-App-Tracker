@@ -5,8 +5,8 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 ## Protect existing work
 - [x] Inspect storage, routes, test setup and the README backlog.
 - [x] Reject incomplete or ambiguous backups. Preview replacement counts, allow cancellation and test restore after reload.
-- [ ] Sanitize rich text on import and paste. Verify formatting survives.
-- [ ] Add storage quota warnings and real recoverable daily backups with retention controls.
+- [x] Sanitize rich text on import and paste. Verify formatting survives.
+- [x] Add storage quota warnings and real recoverable daily backups with retention controls.
 
 ## Make deadlines actionable
 - [x] Combine open tasks and active school deadlines into a searchable agenda with urgency filters and school links.
@@ -16,8 +16,8 @@ Keep the tracker useful offline and preserve existing saved data. Check boxes af
 
 ## Help applicants make decisions and write
 - [x] Compare annual costs after grants, preserve missing values and link to calculators.
-- [ ] Offer optional essay starters without overwriting drafts.
-- [ ] Print or save a clean essay copy as PDF.
+- [x] Offer optional essay starters without overwriting drafts.
+- [x] Print or save a clean essay copy as PDF.
 - [x] Show per-school task and checklist progress.
 - [ ] Add historical progress charts after collecting real history.
 

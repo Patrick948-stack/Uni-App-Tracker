@@ -102,7 +102,7 @@ export function EssaysPage() {
             <h2 className="text-[1.05rem] font-bold">Editor</h2>
           </header>
           <div className="mt-3">
-            <EssayEditor essay={activeEssay} onDelete={() => setActiveEssayId(null)} />
+            {activeEssay ? <EssayEditor key={activeEssay.id} essay={activeEssay} onDelete={() => setActiveEssayId(null)} /> : <p>Open an essay or add one to start writing.</p>}
           </div>
         </GlassCard>
       </div>
@@ -137,7 +137,7 @@ export function EssaysPage() {
         </GlassCard>
       </div>
 
-      <AddEssayModal open={addOpen} onClose={() => setAddOpen(false)} universityId={schoolId} />
+      <AddEssayModal onCreated={setActiveEssayId} open={addOpen} onClose={() => setAddOpen(false)} universityId={schoolId} />
     </div>
   );
 }

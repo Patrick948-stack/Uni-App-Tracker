@@ -106,6 +106,8 @@ export const useAppStore = create<AppStore>()(
         })),
       removeUniversity: (id) =>
         set((s) => ({
+          meta: s.meta.focusSchoolId === id ? {...s.meta,focusSchoolId:null} : s.meta,
+          snapshots: s.snapshots.filter(snap => !s.essays.some(e => e.id === snap.essayId && e.universityId === id)),
           universities: s.universities.filter((u) => u.id !== id),
           tasks: s.tasks.filter((t) => t.universityId !== id),
           essays: s.essays.filter((e) => e.universityId !== id),
@@ -126,7 +128,7 @@ export const useAppStore = create<AppStore>()(
       addEssay: (e) => set((s) => ({ essays: [...s.essays, e] })),
       updateEssay: (id, patch) =>
         set((s) => ({ essays: s.essays.map((e) => (e.id === id ? { ...e, ...patch } : e)) })),
-      removeEssay: (id) => set((s) => ({ essays: s.essays.filter((e) => e.id !== id) })),
+      removeEssay: (id) => set((s) => ({ essays: s.essays.filter((e) => e.id !== id), snapshots:s.snapshots.filter(x => x.essayId !== id) })),
 
       addSnapshot: (snap) => set((s) => ({ snapshots: [...s.snapshots, snap] })),
 
@@ -271,12 +273,12 @@ export const useAppStore = create<AppStore>()(
         const s = get();
         if (!s.meta.autoSnapshot) return;
         const today = new Date().toISOString().slice(0, 10);
-        const already = s.dailySnapshots.some((d) => d.createdAt.slice(0, 10) === today);
+        const already = s.dailySnapshots.some((d) => d.contents && d.createdAt.slice(0, 10) === today);
         if (already) return;
         set((state) => ({
           dailySnapshots: [
-            ...state.dailySnapshots,
-            { id: uid(), title: `Daily snapshot • ${today}`, createdAt: new Date().toISOString() },
+            ...state.dailySnapshots.filter(d => d.contents).slice(-2),
+            { id: uid(), contents: JSON.stringify({...state, dailySnapshots: []}), title: `Daily snapshot • ${today}`, createdAt: new Date().toISOString() },
           ],
         }));
       },

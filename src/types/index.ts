@@ -121,6 +121,7 @@ export interface EssaySnapshot {
 }
 
 export interface DailySnapshot {
+  contents?: string;
   id: string;
   title: string;
   createdAt: string;

@@ -25,7 +25,7 @@ async function derive(password: string, salt: string) {
 }
 
 let pending = Promise.resolve();
-let storageKey = "";
+let encryptBackup: () => Promise<string>;
 let revision = 0;
 let retry = () => {};
 
@@ -33,8 +33,7 @@ export function retrySave() { retry(); }
 
 export async function backupContents() {
   await pending;
-  if (useSaveState.getState().status !== "Saved") throw new Error("Unsaved");
-  return localStorage.getItem(storageKey)!;
+  return encryptBackup();
 }
 
 export async function lock() {
@@ -77,15 +76,16 @@ export async function enter(name: string, password: string, mode: "create" | "op
         if (mode === "migrate" && !useAppStore.getState().importState(JSON.parse(localStorage.getItem(legacy)!).state))
           throw Error("Could not read old data. Original data preserved.");
       }
-      async function write() {
+      async function encrypt() {
         const iv = crypto.getRandomValues(new Uint8Array(12));
         const plain = JSON.stringify(useAppStore.getState());
         const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoder.encode(plain));
-        localStorage.setItem(id, JSON.stringify({ format: "admitleaf-1", salt, iv: encode(iv), data: encode(new Uint8Array(data)) }));
+        return JSON.stringify({ format: "admitleaf-1", salt, iv: encode(iv), data: encode(new Uint8Array(data)) });
       }
+      async function write() { localStorage.setItem(id, await encrypt()); }
       if (!current) await write();
       if (mode === "migrate") localStorage.removeItem(legacy);
-      storageKey = id;
+      encryptBackup = encrypt;
       retry = () => {
         const number = ++revision;
         useSaveState.setState({ status: "Saving" });
