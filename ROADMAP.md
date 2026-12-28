@@ -1,6 +1,6 @@
 # Quill improvement plan
 
-Keep student work local and preserve existing saved data. Check boxes after verification. Ship each milestone independently.
+Encrypt work on the device, offer optional sync and preserve existing saved data. Check boxes after verification. Ship each milestone independently.
 
 ## Protect existing work
 - [x] Inspect storage, routes, test setup and the README backlog.
@@ -25,7 +25,12 @@ Keep student work local and preserve existing saved data. Check boxes after veri
 - [x] Check production build, lint, browser suite and phone layout. Document usage and limitations.
 - [ ] Audit keyboard and screen reader flows on real devices.
 - [x] Prepare opt-in demo hosting with sample data and route fallback.
-- [ ] Design authenticated sync, revocable reviewer access, calendar subscriptions and email reminders with privacy controls before enabling network services.
+- [x] Add email and password sign-in, preserve old profiles and provide optional encrypted sync on Vercel with Neon Free.
+- [x] Verify a live laptop-to-phone handoff in separate Chromium sessions, reject stale writes and recover both drafts.
+- [x] Show a local-date work calendar and filterable before/after history with restoration and retention controls.
+- [x] Test interrupted uploads, retry, wrong passwords, stale edits and version restoration.
+- [ ] Test physical iOS and Android devices and complete an independent security review.
+- [ ] Evaluate verified email, recovery keys, reviewer permissions and calendar subscriptions within free hosting limits.
 - [ ] Evaluate native mobile support after testing the responsive workflows.
 
 ## Acceptance scorecard • target above 95%
@@ -51,19 +56,19 @@ Compare planning workflows against [Common App requirements](https://recsupport.
 - [x] Add faculty outreach, funding deadlines, stipend terms, graduate research guidance, writing starters and a customizable checklist.
 - [x] Verify multiple programs survive locking, reopening and encrypted transfer.
 
-## Results for the graduate application release
+## Results for the sync and history release
 
 **25 of 25 local checks passed (100 points).** This measures the checklist above. The score does not predict an individual student's satisfaction, establish security or rank Quill against other tools.
 
 | Area | Passed | Points | Evidence |
 | --- | ---: | ---: | --- |
 | Usefulness | 8/8 | 32 | [Core flow](tests/e2e/core-flow.spec.ts), [planner](tests/e2e/planner.spec.ts), [essays](tests/e2e/essays.spec.ts) and [two programs at one university](tests/e2e/graduate.spec.ts) |
-| UI | 5/5 | 20 | [Keyboard and automated accessibility](tests/e2e/accessibility.spec.ts), [desktop](docs/screenshots/quill-dashboard.png), [dark phone view](docs/screenshots/quill-planner.png) and empty-state tests. All eight main routes fit 390 CSS pixels in Chromium, including a separate long graduate program name check. |
-| Speed | 4/4 | 16 | [Local benchmark](scripts/benchmark.mjs) measured 287 ms median from navigation through scripted unlock to the dashboard, 51 ms warm planner, 190 KiB gzip for requested JS and 189 ms to filter 500 tasks. |
+| UI | 5/5 | 20 | [Keyboard and automated accessibility](tests/e2e/accessibility.spec.ts), [desktop](docs/screenshots/quill-dashboard.png), [dark phone view](docs/screenshots/quill-planner.png) and empty-state tests. The original eight routes passed a 390px layout check. The [history test](tests/e2e/history.spec.ts) checks 360px. |
+| Speed | 4/4 | 16 | [Local benchmark](scripts/benchmark.mjs) measured 284 ms median from navigation through scripted local sign-in to the dashboard, 50 ms warm planner, 194 KiB gzip for requested JS and 192 ms to filter 500 tasks. |
 | Reliability | 6/6 | 24 | [Recovery and isolation tests](tests/e2e/restore.spec.ts), [rapid essay edits and paste](tests/e2e/essays.spec.ts) and zero uncaught page errors during the benchmark. |
-| Engineering | 2/2 | 8 | Clean install, production build, lint and 17 Chromium tests passed locally. The dependency audit reported zero known vulnerabilities in the installed versions. |
+| Engineering | 2/2 | 8 | Clean install, production build, lint and 19 Chromium tests passed, including [sync conflict recovery](tests/e2e/sync.spec.ts). |
 
-The benchmark used five fresh local Chromium contexts with encrypted synthetic data. Dashboard times were 279, 289, 288, 274 and 287 ms. Automated typing excludes human time, and localhost excludes public network latency. Repeat with the commands in the [README](README.md). The UI review covers a subset of interactions and themes. Test on real devices and with assistive technology before making broader accessibility claims.
+The benchmark used five fresh local Chromium contexts with encrypted synthetic data. Dashboard times were 284, 276, 177, 293 and 292 ms. Automated typing excludes human time, and localhost excludes public network latency. Repeat with the commands in the [README](README.md). The UI review covers a subset of interactions and themes. Test on real devices and with assistive technology before making broader accessibility claims.
 
 ### When to use another tool
 
@@ -72,4 +77,4 @@ The benchmark used five fresh local Chromium contexts with encrypted synthetic d
 | Build a college list | [BigFuture's free planning guide](https://bigfuture.collegeboard.org/media/pdf/bigfuture-planforcollege-flyer.pdf) | Keep individualized notes and compare actual offers after shortlisting programs. |
 | Check participating colleges' requirements | [Common App requirements grid](https://recsupport.commonapp.org/recommendersupport/s/article/Where-can-I-find-the-Requirements-Grid) | Bring manually verified deadlines together across portals, including graduate departments. |
 | Submit a graduate application | The department's own application portal | Track separate faculty conversations, statements, funding, recommendations and interview prep. |
-| Work across devices or collaborate live | A shared spreadsheet or document | Quill favors private local drafts and manual encrypted transfers. It lacks live co-editing and automatic sync. |
+| Work across devices or collaborate live | A shared spreadsheet or document | Quill syncs encrypted drafts between sign-ins. Use a shared document for live co-editing. |
